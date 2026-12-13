@@ -1,0 +1,1988 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>TV Box — телевизия на живо</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#eef2f7; --surface:#ffffff; --surface-2:#e3eaf3; --ink:#0b1526; --muted:#52637a;
+    --line:#d3dde9; --red:#e8261c; --red-ink:#ffffff; --amber:#b97a06; --amber-bg:#fdf0d3;
+    --green:#0c7a4d; --green-bg:#dcf3e7; --navy:#0a1220; --focus:#0b6fd6;
+    --shadow:0 18px 44px rgba(10,25,47,.14);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#070c16; --surface:#101a2c; --surface-2:#182540; --ink:#f2f6fc; --muted:#a7b7cc;
+      --line:#24365a; --amber:#ffc44d; --amber-bg:#3a2c08; --green:#4ade9c; --green-bg:#0d2f21;
+      --focus:#5db2ff; --shadow:0 18px 44px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important;animation:none!important} }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input{font:inherit}
+  button{cursor:pointer;min-height:2.5rem}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:.5rem}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 1rem}
+  @media(min-width:720px){.wrap{padding:0 1.5rem}}
+
+  /* top nav */
+  .topnav{display:flex;align-items:center;gap:.5rem;padding:.85rem 0;flex-wrap:wrap}
+  .topnav nav{display:flex;gap:.25rem;flex-wrap:wrap}
+  .topnav nav a{
+    display:inline-flex;align-items:center;min-height:2.5rem;padding:.35rem .8rem;border-radius:999px;
+    text-decoration:none;font-weight:700;font-size:.95rem;color:var(--muted);
+  }
+  .topnav nav a:hover{background:var(--surface-2);color:var(--ink)}
+  .price-pill{
+    margin-left:auto;display:inline-flex;align-items:center;gap:.45rem;min-height:2.5rem;
+    padding:.35rem .9rem;border-radius:999px;background:var(--navy);color:#fff;font-weight:800;font-size:.95rem;
+    text-decoration:none;border:1px solid var(--line);
+  }
+  .price-pill .dot{width:.55rem;height:.55rem;border-radius:50%;background:var(--red);flex:none}
+
+  /* quick Bulgarian channels — най-отгоре, за да се намират веднага */
+  .quick{padding:.4rem 0 1.4rem}
+  .quick h2{font-family:"Unbounded",sans-serif;font-size:clamp(1.2rem,3.6vw,1.65rem);margin:0 0 .4rem;line-height:1.25}
+  .quick .quick-sub{margin:0 0 1rem;color:var(--muted);font-weight:600;line-height:1.55;max-width:46rem}
+  .quick-grid{display:grid;gap:.85rem;grid-template-columns:repeat(2,1fr)}
+  @media(min-width:820px){.quick-grid{grid-template-columns:repeat(4,1fr)}}
+  .quick-card{background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:.85rem;display:flex;flex-direction:column;gap:.3rem}
+  .quick-card .qname{font-family:"Unbounded",sans-serif;font-weight:700;font-size:1.05rem;line-height:1.2}
+  .quick-card .qnote{color:var(--muted);font-size:.88rem;font-weight:600;line-height:1.45;margin:0 0 .6rem}
+  .quick-card .btn{margin-top:auto;width:100%;min-height:2.8rem}
+  .quick-note{margin:1rem 0 0;color:var(--muted);font-weight:600;line-height:1.55;max-width:46rem}
+  .quick-all{margin-top:.9rem;width:100%}
+  @media(min-width:820px){.quick-all{width:auto}}
+  /* филми и сериали — най-отгоре, тъмна лента, за да се виждат веднага */
+  .films{background:var(--navy);color:#fff;border-radius:1.2rem;padding:1.25rem 1rem 1.4rem;margin:.4rem 0 1.5rem}
+  @media(min-width:720px){.films{padding:1.6rem 1.5rem}}
+  .films h2{font-family:"Unbounded",sans-serif;font-size:clamp(1.35rem,4.2vw,1.9rem);margin:0 0 .45rem;line-height:1.25}
+  .films h2 .accent{color:#ff6b61}
+  .films .films-sub{margin:0 0 1.1rem;color:rgba(255,255,255,.88);font-weight:600;line-height:1.55;max-width:46rem}
+  .films .quick-card{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff}
+  .films .quick-card .qnote{color:rgba(255,255,255,.82)}
+  .films .films-note{margin:1rem 0 0;color:rgba(255,255,255,.78);font-weight:600;line-height:1.55;max-width:46rem}
+  .films .btn-ghost{background:#fff;color:#0a1220;border-color:#fff}
+
+  /* hero */
+  .hero{display:grid;gap:1.75rem;padding:1rem 0 2.25rem;align-items:center}
+  @media(min-width:920px){.hero{grid-template-columns:1fr 1.15fr;padding:2rem 0 3rem}}
+  h1{
+    font-family:"Unbounded",sans-serif;font-weight:700;line-height:1.12;
+    font-size:clamp(1.7rem,5.2vw,2.9rem);margin:0 0 1rem;letter-spacing:-.01em;
+  }
+  h1 .accent{color:var(--red)}
+  .lede{font-size:1.08rem;line-height:1.55;color:var(--muted);margin:0 0 1.4rem;max-width:34rem}
+  .hero-cta{display:flex;gap:.65rem;flex-wrap:wrap;margin-bottom:1.6rem}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3rem;
+    padding:.65rem 1.25rem;border-radius:.85rem;border:1px solid transparent;
+    font-weight:800;font-size:1rem;text-decoration:none;transition:transform .12s ease,background .12s ease;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn-red{background:var(--red);color:var(--red-ink)}
+  .btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
+  .stats{display:flex;gap:1.6rem;flex-wrap:wrap;margin:0;padding:0;list-style:none}
+  .stats li{min-width:5.5rem}
+  .stats b{display:block;font-family:"Unbounded",sans-serif;font-size:1.35rem;line-height:1.1}
+  .stats span{color:var(--muted);font-size:.88rem;font-weight:600}
+
+  /* TV screen */
+  .tv{position:relative}
+  .screen{
+    position:relative;aspect-ratio:16/9;border-radius:1.1rem;overflow:hidden;background:#0a1220;
+    box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.08);color:#fff;
+  }
+  .screen-art{position:absolute;inset:0;transition:background .35s ease}
+  .screen-art::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(0,0,0,.05) 40%,rgba(0,0,0,.72) 100%);
+  }
+  .screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:none;z-index:1}
+  .screen.playing video{display:block}
+  .screen.playing .screen-mono,.screen.playing .screen-bottom{display:none}
+  .screen-mono{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-family:"Unbounded",sans-serif;font-weight:700;font-size:clamp(2.4rem,9vw,4.6rem);
+    color:rgba(255,255,255,.92);text-shadow:0 6px 30px rgba(0,0,0,.45);padding-bottom:2.2rem;text-align:center;
+  }
+  .screen-top{position:absolute;top:.9rem;left:1rem;right:1rem;display:flex;justify-content:space-between;align-items:center;z-index:2}
+  .live-badge{
+    display:inline-flex;align-items:center;gap:.4rem;background:var(--red);color:#fff;
+    font-weight:800;font-size:.78rem;letter-spacing:.08em;padding:.32rem .65rem;border-radius:.45rem;
+  }
+  .live-badge .dot{width:.5rem;height:.5rem;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  .live-badge.premium{background:#f5a623;color:#231600}
+  .chan-num{font-family:"Unbounded",sans-serif;font-weight:700;font-size:1.05rem;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+  .screen-bottom{position:absolute;left:1rem;right:1rem;bottom:.95rem;z-index:2;display:flex;align-items:flex-end;gap:1rem;flex-wrap:wrap}
+  .screen-bottom h2{margin:0;font-size:clamp(1.25rem,4vw,1.8rem);line-height:1.15}
+  .screen-bottom p{margin:.25rem 0 0;color:rgba(255,255,255,.85);font-weight:600;font-size:.95rem}
+  .screen-action{margin-left:auto}
+  .screen-action .btn{min-height:2.9rem;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+  .tv-stand{width:34%;height:.55rem;margin:.55rem auto 0;border-radius:999px;background:var(--surface-2)}
+  .remote{display:flex;align-items:center;gap:.6rem;justify-content:center;margin-top:.9rem;flex-wrap:wrap}
+  .remote button{
+    min-width:3.2rem;min-height:2.9rem;border-radius:.8rem;border:1px solid var(--line);
+    background:var(--surface);color:var(--ink);font-weight:800;font-size:1rem;padding:.4rem .9rem;
+  }
+  .remote .hint{color:var(--muted);font-size:.86rem;font-weight:600}
+  .screen-note{
+    margin:.9rem auto 0;max-width:34rem;text-align:center;font-weight:600;line-height:1.5;
+    color:var(--amber);background:var(--amber-bg);border-radius:.85rem;padding:.7rem 1rem;font-size:.94rem;
+  }
+  .screen-note[hidden]{display:none}
+
+  /* sections */
+  section{padding:1.6rem 0}
+  .section-head{display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+  .section-head h2{font-family:"Unbounded",sans-serif;font-size:clamp(1.25rem,3.4vw,1.7rem);margin:0}
+  .section-head p{margin:0;color:var(--muted);font-weight:600}
+
+  /* filters */
+  .filters{background:var(--surface);border:1px solid var(--line);border-radius:1.1rem;padding:1rem;display:grid;gap:.9rem}
+  .search-row{display:flex;gap:.6rem;flex-wrap:wrap}
+  .search-box{flex:1 1 14rem;position:relative}
+  .search-box input{
+    width:100%;min-height:3rem;border-radius:.8rem;border:1px solid var(--line);
+    background:var(--bg);color:var(--ink);padding:.6rem 1rem .6rem 2.6rem;font-size:1rem;
+  }
+  .search-box svg{position:absolute;left:.85rem;top:50%;transform:translateY(-50%);color:var(--muted)}
+  .seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:.8rem;padding:.25rem;gap:.25rem;flex-wrap:wrap}
+  .seg button{
+    border:0;background:transparent;color:var(--muted);font-weight:800;border-radius:.6rem;
+    padding:.45rem .95rem;min-height:2.5rem;
+  }
+  .seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+  .filter-label{font-size:.82rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 .45rem}
+  .chips{display:flex;gap:.45rem;flex-wrap:wrap}
+  .chip{
+    border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;
+    padding:.42rem .9rem;font-weight:700;font-size:.93rem;min-height:2.5rem;
+    display:inline-flex;align-items:center;gap:.45rem;
+  }
+  .chip .code{font-size:.72rem;font-weight:800;color:var(--muted);letter-spacing:.05em}
+  .chip[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+  .chip[aria-pressed="true"] .code{color:rgba(255,255,255,.8)}
+  .result-count{color:var(--muted);font-weight:700;margin:1rem 0 .8rem}
+
+  /* channel grid */
+  .grid{display:grid;gap:.85rem;grid-template-columns:repeat(auto-fill,minmax(158px,1fr))}
+  @media(max-width:420px){.grid{grid-template-columns:repeat(2,1fr)}}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:1rem;overflow:hidden;
+    display:flex;flex-direction:column;text-align:left;padding:0;color:var(--ink);width:100%;
+  }
+  .card.selected{border-color:var(--red);box-shadow:0 0 0 2px var(--red) inset}
+  .card-art{position:relative;aspect-ratio:16/8;display:flex;align-items:center;justify-content:center;color:#fff}
+  .card-art .mono{font-family:"Unbounded",sans-serif;font-weight:700;font-size:1.5rem;text-shadow:0 3px 14px rgba(0,0,0,.4)}
+  .card-art .num{position:absolute;top:.5rem;left:.65rem;font-weight:800;font-size:.8rem;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+  .fav{
+    position:absolute;top:.35rem;right:.35rem;width:2.5rem;height:2.5rem;min-height:2.5rem;border:0;border-radius:50%;
+    background:rgba(0,0,0,.35);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;
+  }
+  .fav[aria-pressed="true"]{color:#ff5d73}
+  .card-body{padding:.75rem .85rem .9rem;display:flex;flex-direction:column;gap:.3rem;flex:1}
+  .card-body h3{margin:0;font-size:1rem;line-height:1.25}
+  .card-meta{color:var(--muted);font-size:.85rem;font-weight:600;margin:0}
+  .badge{
+    align-self:flex-start;margin-top:auto;font-size:.76rem;font-weight:800;letter-spacing:.04em;
+    padding:.28rem .6rem;border-radius:999px;
+  }
+  .badge.free{background:var(--green-bg);color:var(--green)}
+  .badge.premium{background:var(--amber-bg);color:var(--amber)}
+  .empty{
+    background:var(--surface);border:1px dashed var(--line);border-radius:1rem;padding:2rem 1.25rem;
+    text-align:center;color:var(--muted);font-weight:600;
+  }
+  .empty .btn{margin-top:1rem}
+
+  /* pricing */
+  .plans{display:grid;gap:1rem}
+  @media(min-width:820px){.plans{grid-template-columns:1fr 1.15fr;align-items:stretch}}
+  .plan{background:var(--surface);border:1px solid var(--line);border-radius:1.2rem;padding:1.5rem;display:flex;flex-direction:column}
+  .plan.featured{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .plan h3{margin:0 0 .35rem;font-size:1.1rem}
+  .plan .price{font-family:"Unbounded",sans-serif;font-size:2.1rem;font-weight:700;line-height:1.1;margin:.4rem 0}
+  .plan .price small{font-size:.95rem;font-family:"Manrope",sans-serif;font-weight:700;opacity:.75}
+  .plan ul{margin:1rem 0 1.4rem;padding:0;list-style:none;display:grid;gap:.55rem;font-weight:600}
+  .plan li{display:flex;gap:.55rem;align-items:flex-start;line-height:1.4}
+  .plan li svg{flex:none;margin-top:.15rem;color:var(--green)}
+  .plan.featured li svg{color:#4ade9c}
+  .plan .btn{margin-top:auto;width:100%}
+  .plan .note{color:var(--muted);font-size:.88rem;font-weight:600;margin:.8rem 0 0;text-align:center}
+  .plan.featured .note{color:rgba(255,255,255,.7)}
+
+  /* devices + faq */
+  .devices{display:grid;gap:.85rem}
+  @media(min-width:820px){.devices{grid-template-columns:repeat(3,1fr)}}
+  .device{background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:1.2rem}
+  .device svg{color:var(--red)}
+  .device h3{margin:.6rem 0 .35rem;font-size:1.02rem}
+  .device p{margin:0;color:var(--muted);line-height:1.5;font-weight:500}
+  details{background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:0 1.2rem;margin-bottom:.7rem}
+  summary{
+    cursor:pointer;font-weight:800;padding:1rem 0;min-height:3rem;display:flex;align-items:center;
+    list-style:none;
+  }
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";margin-left:auto;font-size:1.3rem;color:var(--muted)}
+  details[open] summary::after{content:"–"}
+  details p{margin:0 0 1.1rem;color:var(--muted);line-height:1.55;font-weight:500}
+
+  footer{border-top:1px solid var(--line);margin-top:1.5rem;padding:1.4rem 0 2.2rem;color:var(--muted);font-size:.9rem;line-height:1.55;font-weight:500}
+
+  /* modal */
+  .modal-backdrop{
+    position:fixed;inset:0;background:rgba(4,10,20,.62);display:none;align-items:flex-end;justify-content:center;
+    z-index:50;padding:0;
+  }
+  .modal-backdrop.open{display:flex}
+  @media(min-width:640px){.modal-backdrop{align-items:center;padding:1rem}}
+  .modal{
+    background:var(--surface);color:var(--ink);width:100%;max-width:30rem;border-radius:1.3rem 1.3rem 0 0;
+    max-height:92dvh;overflow-y:auto;
+    padding:1.6rem 1.4rem calc(1.6rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    box-shadow:var(--shadow);
+  }
+  @media(min-width:640px){.modal{border-radius:1.3rem;padding-bottom:1.6rem}}
+  .modal h2{font-family:"Unbounded",sans-serif;font-size:1.25rem;margin:0 2rem .7rem 0;line-height:1.3}
+  .modal p{color:var(--muted);line-height:1.55;font-weight:500;margin:0 0 1rem}
+  .modal ol{margin:0 0 1.3rem;padding-left:1.3rem;display:grid;gap:.5rem;font-weight:600;line-height:1.45}
+  .modal .btn{width:100%}
+  .modal-close{
+    float:right;width:2.6rem;height:2.6rem;border-radius:50%;border:1px solid var(--line);
+    background:var(--bg);color:var(--ink);font-size:1.1rem;line-height:1;padding:0;
+  }
+  .card{cursor:pointer}
+  .card:hover{border-color:var(--muted)}
+  /* player modal — каналът се отваря пред потребителя, без скрол нагоре */
+  .player-modal{max-width:56rem}
+  .player-modal h2{margin-bottom:.25rem}
+  .player-meta{color:var(--muted);font-weight:700;margin:0 0 1rem}
+  .player-frame{position:relative;aspect-ratio:16/9;background:#000;border-radius:1rem;overflow:hidden}
+  .player-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+  .player-frame .player-empty{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:.8rem;text-align:center;color:#fff;padding:1.5rem;
+  }
+  .player-frame .player-empty[hidden]{display:none}
+  .player-empty .mono{font-family:"Unbounded",sans-serif;font-weight:700;font-size:clamp(2rem,8vw,3.6rem)}
+  .player-empty p{color:rgba(255,255,255,.88);max-width:30rem;margin:0;line-height:1.55;font-weight:600;padding:0 3.6rem}
+  .player-empty .btn{width:auto}
+  .player-nav{display:flex;gap:.6rem;margin-top:1rem;flex-wrap:wrap}
+  .player-nav .btn{flex:1 1 8rem;width:auto}
+  /* стрелки върху екрана — смяна на канала без текст */
+  .screen-arrow,.player-arrow{
+    position:absolute;top:50%;transform:translateY(-50%);z-index:3;
+    width:3.4rem;height:4.6rem;min-height:4.6rem;border:0;border-radius:1rem;
+    background:rgba(0,0,0,.45);color:#fff;font-size:2rem;font-weight:800;line-height:1;
+    display:flex;align-items:center;justify-content:center;padding:0;
+  }
+  .screen-arrow:hover,.player-arrow:hover{background:rgba(232,38,28,.88)}
+  .screen-arrow:active,.player-arrow:active{transform:translateY(-50%) scale(.96)}
+  .arrow-left{left:.55rem}
+  .arrow-right{right:.55rem}
+  .player-frame .player-empty{z-index:1}
+  .player-nav .arrow-btn{flex:0 0 4.6rem;font-size:1.8rem;line-height:1;padding:.35rem 0}
+  .remote .arrow-btn{min-width:4rem;font-size:1.45rem;line-height:1}
+  @media(max-width:560px){.screen-arrow,.player-arrow{width:2.9rem;height:3.6rem;min-height:3.6rem;font-size:1.7rem;top:38%}.big-screen .screen-arrow,.big-screen .player-arrow{top:50%}}
+  .player-note{margin-top:1rem}
+  @media(max-width:560px){.topnav nav a{padding:.3rem .55rem}.nav-tv{display:none}.price-pill{padding:.3rem .75rem}}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  /* език + достъпност */
+  .lang-box{display:inline-flex;align-items:center;gap:.4rem;font-weight:800;color:var(--muted);font-size:.92rem}
+  .lang-box select{min-height:2.5rem;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:800;padding:.3rem .7rem}
+  .a11y-bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;padding:.2rem 0 .8rem}
+  .a11y-bar .a11y-label{font-weight:800;color:var(--muted);font-size:.92rem}
+  .a11y-btn{min-height:2.6rem;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800;padding:.4rem .95rem}
+  .a11y-btn[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  body.large-text{font-size:118%}
+  body.large-text .card-meta,body.large-text .quick-card .qnote,body.large-text .lede{font-size:1.08em}
+  .vol-indicator{font-weight:800;color:var(--muted);min-width:5.5rem;text-align:center}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(1rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--navy);color:#fff;font-weight:800;padding:.7rem 1.1rem;border-radius:999px;z-index:80;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+  .toast[hidden]{display:none}
+  video::cue{background:rgba(0,0,0,.85);color:#fff;font-size:1.05em}
+  /* голям екран: собствен бутон + резервен режим, ако браузърът/телевизорът
+     блокира истинския цял екран (тогава не забива, а пак става голям) */
+  .fs-btn{
+    position:absolute;right:.55rem;bottom:3.4rem;z-index:4;
+    width:3.4rem;height:3.4rem;min-height:3.4rem;border:0;border-radius:.95rem;
+    background:rgba(232,38,28,.92);color:#fff;font-size:1.55rem;font-weight:800;line-height:1;
+    display:flex;align-items:center;justify-content:center;padding:0;
+    box-shadow:0 6px 20px rgba(0,0,0,.45);
+  }
+  .fs-btn:active{transform:scale(.95)}
+  .player-frame:fullscreen,.screen:fullscreen{width:100%;height:100%;aspect-ratio:auto;background:#000;border-radius:0}
+  .player-frame:-webkit-full-screen,.screen:-webkit-full-screen{width:100%;height:100%;aspect-ratio:auto;background:#000;border-radius:0}
+  .player-frame.big-screen,.screen.big-screen{
+    position:fixed!important;inset:0;width:auto;height:auto;aspect-ratio:auto;
+    z-index:90;background:#000;border-radius:0;overscroll-behavior:none;touch-action:manipulation;
+  }
+  body.big-screen-open{overflow:hidden}
+  /* в големия екран X е горе вдясно, голям и винаги видим над видеото */
+  .big-screen .fs-btn{top:.7rem;bottom:auto;right:.7rem;width:3.8rem;height:3.8rem;min-height:3.8rem;font-size:1.7rem;background:rgba(232,38,28,.95)}
+  .screen.big-screen .chan-num{margin-right:4.6rem}
+  .fs-btn,.screen-arrow,.player-arrow{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .player-frame:fullscreen .player-arrow,.player-frame.big-screen .player-arrow,
+  .screen:fullscreen .screen-arrow,.screen.big-screen .screen-arrow{width:4rem;height:5.4rem;min-height:5.4rem;font-size:2.4rem}
+  /* зареждащият слой да не покрива контролите и бутона за голям екран */
+  .player-empty{pointer-events:none}
+  .player-empty a,.player-empty button{pointer-events:auto}
+  .screen-mono,.screen-bottom{pointer-events:none}
+  .screen-bottom .btn,.screen-action a,.screen-action button{pointer-events:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topnav">
+    <nav aria-label="Основна навигация">
+      <a href="#filmi" data-i18n="nav_films">Филми и сериали</a>
+      <a href="#bg-now" data-i18n="nav_watch">Гледай сега</a>
+      <a href="#kanali" data-i18n="nav_channels">Канали</a>
+      <a href="#abonament" data-i18n="nav_sub">Абонамент</a>
+      <a href="#ustroystva" class="nav-tv" data-i18n="nav_tv">На телевизор</a>
+    </nav>
+    <a class="price-pill" href="#abonament"><span class="dot" aria-hidden="true"></span><span data-i18n="price_pill">£14.99 / месец</span></a>
+  </div>
+  <div class="a11y-bar" role="group" aria-label="Език и достъпност / Language and accessibility">
+    <label class="lang-box"><span data-i18n="lang_label">Език</span>
+      <select id="lang-select" aria-label="Език / Language">
+        <option value="bg" selected>Български</option>
+        <option value="en">English</option>
+        <option value="tr">Türkçe</option>
+        <option value="ro">Română</option>
+        <option value="el">Ελληνικά</option>
+        <option value="de">Deutsch</option>
+        <option value="fr">Français</option>
+        <option value="es">Español</option>
+        <option value="it">Italiano</option>
+      </select>
+    </label>
+    <span class="a11y-label" data-i18n="a11y_label">За четене:</span>
+    <button type="button" class="a11y-btn" id="text-size-btn" aria-pressed="false" data-i18n="big_text">А+ По-едър текст</button>
+    <button type="button" class="a11y-btn" id="cc-btn" aria-pressed="false" data-i18n="cc_btn">CC Субтитри</button>
+    <span class="a11y-label" id="cc-note" data-i18n="cc_note">Субтитрите се включват, когато каналът ги излъчва.</span>
+  </div>
+
+  <section class="films" id="filmi" aria-labelledby="filmi-title">
+    <h2 id="filmi-title" data-i18n-html="films_title"></h2>
+    <p class="films-sub" data-i18n-html="films_sub"></p>
+    <div class="quick-grid" id="films-grid"></div>
+    <p class="films-note" data-i18n="films_note"></p>
+    <button type="button" class="btn btn-ghost quick-all" id="films-all" data-i18n="films_all">Виж всички филми и сериали ↓</button>
+  </section>
+
+  <section class="quick" id="bg-now" aria-labelledby="bg-now-title">
+    <h2 id="bg-now-title" data-i18n="quick_title">Канали, които се отварят тук</h2>
+    <p class="quick-sub" data-i18n-html="quick_sub"></p>
+    <div class="quick-grid" id="quick-grid"></div>
+    <p class="quick-note" data-i18n="quick_note"></p>
+    <button type="button" class="btn btn-red quick-all" id="working-all" data-i18n="quick_working">Виж всички работещи канали ↓</button>
+    <button type="button" class="btn btn-ghost quick-all" id="bg-all" data-i18n="quick_bg">Виж всички български канали ↓</button>
+  </section>
+
+  <header class="hero">
+    <div>
+      <h1 data-i18n-html="hero_title"></h1>
+      <p class="lede" data-i18n="lede"></p>
+      <div class="hero-cta">
+        <a class="btn btn-red" href="#kanali" data-i18n="cta_channels">Виж каналите</a>
+        <a class="btn btn-ghost" href="#abonament" data-i18n="cta_sub">Абонамент £14.99</a>
+      </div>
+      <ul class="stats">
+        <li><b id="stat-free">–</b><span data-i18n="stat_opening">канала се отварят тук</span></li>
+        <li><b id="stat-all">–</b><span data-i18n="stat_all">канала общо</span></li>
+        <li><b id="stat-countries">–</b><span data-i18n="stat_countries">държави</span></li>
+      </ul>
+    </div>
+
+    <div class="tv">
+      <div class="screen" id="screen" tabindex="0" role="group" aria-label="Избран канал. Стрелките нагоре и надолу сменят канала.">
+        <div class="screen-art" id="screen-art"></div>
+        <video id="player" controls controlslist="nofullscreen nodownload noremoteplayback" disablepictureinpicture playsinline preload="none"></video>
+        <div class="screen-mono" id="screen-mono" aria-hidden="true">TV1</div>
+        <div class="screen-top">
+          <span class="live-badge" id="screen-badge"><span class="dot" aria-hidden="true"></span>БЕЗПЛАТЕН</span>
+          <span class="chan-num" id="screen-num">–</span>
+        </div>
+        <div class="screen-bottom">
+          <div>
+            <h2 id="screen-name">TV1</h2>
+            <p id="screen-meta">България · Общи</p>
+          </div>
+          <div class="screen-action" id="screen-action"></div>
+        </div>
+        <button type="button" class="screen-arrow arrow-left" id="screen-arrow-prev" aria-label="Предишен канал">←</button>
+        <button type="button" class="screen-arrow arrow-right" id="screen-arrow-next" aria-label="Следващ канал">→</button>
+        <button type="button" class="fs-btn" id="screen-fs" aria-label="Голям екран">⛶</button>
+      </div>
+      <div class="tv-stand" aria-hidden="true"></div>
+      <div class="remote">
+        <button type="button" class="arrow-btn" id="ch-prev" aria-label="Предишен канал">←</button>
+        <button type="button" class="arrow-btn" id="ch-next" aria-label="Следващ канал">→</button>
+        <button type="button" id="vol-down" aria-label="Volume down">🔊 −</button>
+        <span class="vol-indicator" id="vol-indicator" aria-live="polite">100%</span>
+        <button type="button" id="vol-up" aria-label="Volume up">🔊 +</button>
+        <button type="button" id="screen-fs-remote" aria-label="Голям екран">⛶</button>
+        <span class="hint" data-i18n="remote_hint">Стрелки ↑ ↓ сменят канала, ← → звука</span>
+      </div>
+      <p class="screen-note" id="screen-note" hidden></p>
+    </div>
+  </header>
+
+  <section id="kanali" aria-labelledby="kanali-title">
+    <div class="section-head">
+      <h2 id="kanali-title" data-i18n="channels_title">Канали</h2>
+      <p data-i18n="channels_sub"></p>
+    </div>
+
+    <div class="filters">
+      <div class="search-row">
+        <div class="search-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <label class="sr-only" for="search" data-i18n="search_label">Търси канал</label>
+          <input id="search" type="search" placeholder="Търси канал… напр. Diema Sport" autocomplete="off" />
+        </div>
+        <div class="seg" role="group" aria-label="Достъп">
+          <button type="button" data-access="all" aria-pressed="true" data-i18n="access_all">Всички</button>
+          <button type="button" data-access="opening" aria-pressed="false" data-i18n="access_opening">Се отварят тук</button>
+          <button type="button" data-access="free" aria-pressed="false" data-i18n="access_free">Безплатни</button>
+          <button type="button" data-access="premium" aria-pressed="false" data-i18n="access_test">Отворени за тест</button>
+          <button type="button" data-access="fav" aria-pressed="false" data-i18n="access_fav">Любими</button>
+        </div>
+      </div>
+      <div>
+        <p class="filter-label" id="country-label" data-i18n="country_label">Държава</p>
+        <div class="chips" id="country-chips" role="group" aria-labelledby="country-label"></div>
+      </div>
+      <div>
+        <p class="filter-label" id="cat-label" data-i18n="cat_label">Категория</p>
+        <div class="chips" id="cat-chips" role="group" aria-labelledby="cat-label"></div>
+      </div>
+    </div>
+
+    <p class="result-count" id="result-count" aria-live="polite"></p>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>
+      <p data-i18n="empty_text"></p>
+      <button type="button" class="btn btn-ghost" id="reset-filters" data-i18n="reset_filters"></button>
+    </div>
+  </section>
+
+  <section id="abonament" aria-labelledby="abonament-title">
+    <div class="section-head">
+      <h2 id="abonament-title" data-i18n="plans_title">Абонамент</h2>
+      <p data-i18n="plans_sub"></p>
+    </div>
+    <div class="plans">
+      <article class="plan">
+        <h3 data-i18n="free_title">Безплатно</h3>
+        <p class="price">£0</p>
+        <ul>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="plan_li1"></span></li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="plan_li2"></span></li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="plan_li3"></span></li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="plan_li4"></span></li>
+        </ul>
+        <a class="btn btn-ghost" href="#kanali" id="free-cta" data-i18n="free_cta">Гледай безплатните</a>
+      </article>
+
+      <article class="plan featured">
+        <h3 data-i18n="premium_title">TV Box Пълен достъп (планиран)</h3>
+        <p class="price">£14.99 <small data-i18n="per_month">/ месец</small></p>
+        <ul>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="plan_li5"></span></li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="plan_li6"></span></li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="plan_li7"></span></li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="plan_li8"></span></li>
+        </ul>
+        <button type="button" class="btn btn-red" id="subscribe-btn" data-i18n="subscribe_btn">Как ще работи абонаментът</button>
+        <p class="note" data-i18n="prem_note"></p>
+      </article>
+    </div>
+  </section>
+
+  <section id="ustroystva" aria-labelledby="ustroystva-title">
+    <div class="section-head">
+      <h2 id="ustroystva-title" data-i18n="devices_title"></h2>
+      <p data-i18n="devices_sub"></p>
+    </div>
+    <div class="devices">
+      <article class="device">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        <h3 data-i18n="dev1_t"></h3>
+        <p data-i18n="dev1_p"></p>
+      </article>
+      <article class="device">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+        <h3 data-i18n="dev2_t"></h3>
+        <p data-i18n="dev2_p"></p>
+      </article>
+      <article class="device">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>
+        <h3 data-i18n="dev3_t"></h3>
+        <p data-i18n="dev3_p"></p>
+      </article>
+    </div>
+  </section>
+
+
+  <footer>
+    <p data-i18n-html="footer"></p>
+  </footer>
+</div>
+
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button type="button" class="modal-close" id="modal-close" aria-label="Затвори">×</button>
+    <h2 id="modal-title"></h2>
+    <div id="modal-body"></div>
+    <button type="button" class="btn btn-red" id="modal-ok" data-i18n="modal_ok">Разбрах</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="player-backdrop">
+  <div class="modal player-modal" role="dialog" aria-modal="true" aria-labelledby="player-title">
+    <button type="button" class="modal-close" id="player-close" aria-label="Затвори плейъра">×</button>
+    <h2 id="player-title">Канал</h2>
+    <p class="player-meta" id="player-meta"></p>
+    <div class="player-frame" id="player-frame">
+      <video id="modal-player" controls controlslist="nofullscreen nodownload noremoteplayback" disablepictureinpicture playsinline preload="none"></video>
+      <div class="player-empty" id="player-empty" hidden>
+        <span class="mono" id="player-mono" aria-hidden="true"></span>
+        <p id="player-empty-text"></p>
+        <span id="player-empty-action"></span>
+      </div>
+      <button type="button" class="player-arrow arrow-left" id="player-arrow-prev" aria-label="Предишен канал">←</button>
+      <button type="button" class="player-arrow arrow-right" id="player-arrow-next" aria-label="Следващ канал">→</button>
+      <button type="button" class="fs-btn" id="player-fs" aria-label="Голям екран">⛶</button>
+    </div>
+    <p class="screen-note player-note" id="player-note" hidden></p>
+    <div class="player-nav">
+      <button type="button" class="btn btn-ghost arrow-btn" id="player-prev" aria-label="Предишен канал">←</button>
+      <button type="button" class="btn btn-ghost arrow-btn" id="player-next" aria-label="Следващ канал">→</button>
+      <button type="button" class="btn btn-ghost" id="player-vol-down" aria-label="Volume down">🔊 − Volume</button>
+      <button type="button" class="btn btn-ghost" id="player-vol-up" aria-label="Volume up">🔊 + Volume</button>
+      <button type="button" class="btn btn-ghost" id="player-cc" aria-pressed="false">CC Субтитри</button>
+      <button type="button" class="btn btn-red" id="player-fs-nav">⛶ Голям екран</button>
+    </div>
+    <p class="player-meta" data-i18n="player_hint"></p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js" integrity="sha384-w6Gb3fXHb5e1LUYa/hYA5Q41bEDglN5ZPCG7Jvnoo8/X90oGnlPqBlBJCe38mEMm" crossorigin="anonymous"></script>
+<script>
+(function(){
+  "use strict";
+
+  var COUNTRIES = {
+    BG:"България", RO:"Румъния", TR:"Турция", GR:"Гърция", GB:"Англия",
+    RS:"Сърбия", MK:"Северна Македония", IT:"Италия", ES:"Испания", DE:"Германия", FR:"Франция",
+    UA:"Украйна", PL:"Полша", HU:"Унгария", CZ:"Чехия", SK:"Словакия",
+    HR:"Хърватия", BA:"Босна и Херцеговина", AL:"Албания", NL:"Нидерландия", PT:"Португалия", QA:"Катар", JP:"Япония"
+  };
+  var CATS = ["Общи","Новини","Спорт","Филми и сериали","Музика","Детски"];
+  /* ===== езици / languages ===== */
+  var LANG = "bg";
+  var STR = {
+  bg:{price_pill:"£14.99 / месец",nav_films:"Филми и сериали",nav_watch:"Гледай сега",films_title:'Филми и <span class="accent">сериали</span> — вървят сега',films_sub:"Ето ги каналите с филми и сериали: <strong>{films} канала се отварят тук и дават в момента</strong> — турски сериали (ATV, Show TV, NOW, A2, Show Turk), филми цял ден (Cine 1, GREAT! movies, MovieSphere, wedotv Movies, 24 Hour Free Movies) и още. Натисни „Гледай“ и тръгва веднага.",films_note:"Българските филмови канали (bTV Cinema, Кино Нова, Диема, Диема Фемили) са в пълния списък по-долу, но телевизиите не ги пускат свободно на този сайт — затова горе са тези, които наистина вървят сега.",films_all:"Виж всички {films} канала с филми и сериали ↓",nav_channels:"Канали",nav_sub:"Абонамент",nav_tv:"На телевизор",
+    lang_label:"Език",a11y_label:"За четене:",big_text:"А+ По-едър текст",cc_btn:"CC Субтитри",cc_note:"Субтитрите се включват, когато каналът ги излъчва.",
+    quick_title:"Канали, които се отварят тук",
+    quick_sub:"Проверено в интернет на 12.12.2026: <strong>{opening} канала тръгват на тази страница, веднага, без VPN</strong> — български, турски, румънски, гръцки, филми, детски, спорт и новини. Натисни и гледай. Звукът тръгва сам, каналите се сменят със стрелките на екрана.",
+    quick_note:"bTV, NOVA и БНТ са в пълния списък по-долу — от Англия те искат VPN с български сървър (София), затова не са тук отгоре. Платените спортни и филмови канали не се пускат свободно от телевизиите и не са включени като работещи.",
+    quick_working:"Виж всички {opening} работещи канала ↓",quick_bg:"Виж всички български канали ↓",
+    hero_title:'Телевизия <span class="accent">на живо</span>, от България и света',
+    lede:"{total} канала от {countries} държави — {opening} от тях се отварят направо тук: български, турски, румънски, гръцки, английски, филми и сериали, детски, музика, спорт и новини. На телефон, компютър или телевизор.",
+    cta_channels:"Виж каналите",cta_sub:"Абонамент £14.99",stat_opening:"канала се отварят тук",stat_all:"канала общо",stat_countries:"държави",
+    remote_hint:"Стрелките на екрана сменят канала, ← → звука",
+    channels_title:"Канали",channels_sub:"Избери държава или категория — или потърси по име. Първи са каналите, които се отварят тук.",
+    search_label:"Търси канал",search_ph:"Търси канал… напр. Cine 1, филми, TRT",
+    access_all:"Всички",access_opening:"Се отварят тук",access_free:"Безплатни",access_test:"Отворени за тест",access_fav:"Любими",
+    country_label:"Държава",cat_label:"Категория",all_countries:"Всички държави",all_cats:"Всички",
+    result_one:"1 канал",result_many:"{n} канала",empty_text:"Няма канал по тези филтри.",reset_filters:"Изчисти филтрите",
+    badge_opening:"▶ СЕ ОТВАРЯ ТУК",badge_free:"БЕЗПЛАТЕН",badge_test:"ОТВОРЕН ЗА ТЕСТ",watch:"▶ Гледай",watch_live:"▶ Гледай на живо",
+    official_btn:"▶ Гледай в официалния сайт",nova_btn:"▶ Гледай в NOVA",
+    plans_title:"Абонамент",plans_sub:"Работещите канали се гледат безплатно за тест. Пълният пакет е планиран на £14.99 на месец.",
+    free_title:"Безплатно",per_month:"/ месец",free_cta:"Гледай работещите",premium_title:"TV Box Пълен достъп (планиран)",
+    plan_li1:"{opening} канала се отварят направо тук — проверени на 12.12.2026",plan_li2:"Български, турски, румънски и гръцки канали, филми, детски и музика",
+    plan_li3:"Работи на телефон, компютър и смарт телевизор",plan_li4:"Без регистрация и без карта",
+    plan_li5:"Каталог с {total} канала от {countries} държави",plan_li6:"Спортни и филмови канали — след уреждане на правата с телевизиите",
+    plan_li7:"Канали от цяла Европа на едно място",plan_li8:"Филми, сериали, музика, детски и новини",
+    subscribe_btn:"Как ще работи абонаментът",prem_note:"За момента работещите канали са отключени за тест. Плащането още не е свързано, цената е планирана.",
+    devices_title:"Гледай на телевизор",devices_sub:"TV Box е уебсайт — отваря се навсякъде, без инсталиране.",
+    dev1_t:"Смарт телевизор",dev1_p:"Отвори браузъра на телевизора и напиши адреса на TV Box. Каналите се избират с дистанционното, като на обикновена телевизия.",
+    dev2_t:"Телефон и таблет",dev2_p:"Отваря се от всеки браузър на Android и iPhone. С Chromecast или AirPlay картината отива и на големия екран.",
+    dev3_t:"Компютър",dev3_p:"Пълен екран с един клик. Стрелките ↑ ↓ сменят канала, ← → звука — като с дистанционно.",
+    footer:"<strong>TV Box</strong> — телевизия на живо в браузъра. Излъчванията идват от официалните свободни потоци на телевизиите; всички канали и марки са собственост на съответните излъчватели и наличността зависи от правата и държавата на зрителя.",
+    modal_ok:"Разбрах",
+    player_hint:"⛶ прави голям екран. Стрелките ← → на екрана сменят канала. Клавиши ↑ ↓ — канал, ← → — звук. CC включва субтитри, когато каналът ги излъчва (за глухи и слабочуващи зрители).",
+    meta_opening:"се отваря тук",meta_free:"безплатен",meta_test:"отворен за тест",
+    loading:"Зарежда {name}… изчакай няколко секунди.",
+    fail:"{name} не тръгна от тук — излъчването може да е ограничено за друга държава или временно недостъпно. Опитай пак след малко.",
+    official_text:"{name} се гледа безплатно в официалния сайт на телевизията.",
+    test_text:"{name} е в каталога, но телевизията още не дава свободно излъчване за този сайт, затова тук още няма видео.",
+    geo_text:"Важно: {name} пуска живото излъчване само от България. От Англия помага VPN с български сървър (София). Бутонът отваря официалния сайт.",
+    fav_add:"Добави в любими: ",fav_remove:"Махни от любими: ",
+    sub_title:"Абонамент £14.99 / месец",
+    sub_body:"<p>Пълният пакет на TV Box е планиран на <strong>£14.99 на месец</strong>.</p><p>За момента {opening} канала се отварят тук безплатно за тест, без регистрация. Абонаментът ще се включи, когато се уредят правата и плащането с карта.</p>",
+    cc_on:"Субтитри: включени (ако каналът ги излъчва)",cc_off:"Субтитри: изключени",cc_none:"Този канал не излъчва субтитри тук.",fs_btn:"⛶ Голям екран",fs_exit:"✕ Малък екран",fs_label:"Голям екран",
+    vol_label:"Звук",text_big_on:"По-едър текст: включен",text_big_off:"По-едър текст: изключен"},
+  en:{price_pill:"£14.99 / month",nav_films:"Films & series",nav_watch:"Watch now",films_title:'Films & <span class="accent">series</span> — on now',films_sub:"Here are the film and series channels: <strong>{films} channels open here and are playing right now</strong> — Turkish series (ATV, Show TV, NOW, A2, Show Turk), films all day (Cine 1, GREAT! movies, MovieSphere, wedotv Movies, 24 Hour Free Movies) and more. Tap Watch and it starts.",films_note:"Bulgarian film channels (bTV Cinema, Kino Nova, Diema, Diema Family) are in the full list below, but their broadcasters do not stream them freely on this site — so above are the ones that really play now.",films_all:"See all {films} film & series channels ↓",nav_channels:"Channels",nav_sub:"Subscription",nav_tv:"On TV",
+    lang_label:"Language",a11y_label:"Reading:",big_text:"A+ Larger text",cc_btn:"CC Subtitles",cc_note:"Subtitles turn on when the channel broadcasts them.",
+    quick_title:"Channels that open right here",
+    quick_sub:"Checked online on 12 Dec 2026: <strong>{opening} channels play on this page, instantly, no VPN</strong> — Bulgarian, Turkish, Romanian, Greek, films, kids, sport and news. Tap and watch. Sound starts by itself; change channels with the arrows on the screen.",
+    quick_note:"bTV, NOVA and BNT are in the full list below — from England they need a VPN with a Bulgarian server (Sofia), so they are not up here. Paid sport and film channels are not streamed freely by their broadcasters and are not listed as working.",
+    quick_working:"See all {opening} working channels ↓",quick_bg:"See all Bulgarian channels ↓",
+    hero_title:'<span class="accent">Live TV</span> from Bulgaria and the world',
+    lede:"{total} channels from {countries} countries — {opening} of them open right here: Bulgarian, Turkish, Romanian, Greek, English, films and series, kids, music, sport and news. On phone, computer or TV.",
+    cta_channels:"See channels",cta_sub:"Subscription £14.99",stat_opening:"channels open here",stat_all:"channels in total",stat_countries:"countries",
+    remote_hint:"Arrows ↑ ↓ change channel, ← → volume",
+    channels_title:"Channels",channels_sub:"Pick a country or category — or search by name. Channels that open here come first.",
+    search_label:"Search channel",search_ph:"Search channel… e.g. Cine 1, films, TRT",
+    access_all:"All",access_opening:"Open here",access_free:"Free",access_test:"Open for testing",access_fav:"Favourites",
+    country_label:"Country",cat_label:"Category",all_countries:"All countries",all_cats:"All",
+    result_one:"1 channel",result_many:"{n} channels",empty_text:"No channel matches these filters.",reset_filters:"Clear filters",
+    badge_opening:"▶ OPENS HERE",badge_free:"FREE",badge_test:"OPEN FOR TESTING",watch:"▶ Watch",watch_live:"▶ Watch live",
+    official_btn:"▶ Watch on the official site",nova_btn:"▶ Watch on NOVA",
+    plans_title:"Subscription",plans_sub:"Working channels are free while testing. The full package is planned at £14.99 a month.",
+    free_title:"Free",per_month:"/ month",free_cta:"Watch the working ones",premium_title:"TV Box Full access (planned)",
+    plan_li1:"{opening} channels open right here — checked 12 Dec 2026",plan_li2:"Bulgarian, Turkish, Romanian and Greek channels, films, kids and music",
+    plan_li3:"Works on phone, computer and smart TV",plan_li4:"No sign-up, no card",
+    plan_li5:"Catalogue of {total} channels from {countries} countries",plan_li6:"Sport and film channels — once rights are agreed with broadcasters",
+    plan_li7:"Channels from across Europe in one place",plan_li8:"Films, series, music, kids and news",
+    subscribe_btn:"How the subscription will work",prem_note:"Working channels are unlocked for testing for now. Payment is not connected yet; the price is planned.",
+    devices_title:"Watch on a TV",devices_sub:"TV Box is a website — it opens anywhere, nothing to install.",
+    dev1_t:"Smart TV",dev1_p:"Open the TV browser and type the TV Box address. Pick channels with the remote, like normal TV.",
+    dev2_t:"Phone and tablet",dev2_p:"Opens in any Android and iPhone browser. With Chromecast or AirPlay the picture goes to the big screen.",
+    dev3_t:"Computer",dev3_p:"Full screen in one click. Arrows ↑ ↓ change channel, ← → volume — like a remote.",
+    footer:"<strong>TV Box</strong> — live TV in the browser. Streams come from broadcasters' official free feeds; all channels and brands belong to their broadcasters and availability depends on rights and the viewer's country.",
+    modal_ok:"Got it",
+    player_hint:"⛶ makes it full screen. The ← → arrows on the screen change the channel. Keys ↑ ↓ — channel, ← → — volume. CC turns on subtitles when the channel broadcasts them (for deaf and hard-of-hearing viewers).",
+    meta_opening:"opens here",meta_free:"free",meta_test:"open for testing",
+    loading:"Loading {name}… wait a few seconds.",
+    fail:"{name} did not start here — the stream may be limited to another country or temporarily unavailable. Try again shortly.",
+    official_text:"{name} is free on the broadcaster's official website.",
+    test_text:"{name} is in the catalogue, but the broadcaster does not offer a free stream for this site yet, so there is no video here yet.",
+    geo_text:"Important: {name} streams live only from Bulgaria. From England a VPN with a Bulgarian server (Sofia) helps. The button opens the official site.",
+    fav_add:"Add to favourites: ",fav_remove:"Remove from favourites: ",
+    sub_title:"Subscription £14.99 / month",
+    sub_body:"<p>The full TV Box package is planned at <strong>£14.99 a month</strong>.</p><p>For now {opening} channels open here free for testing, no sign-up. The subscription will start once rights and card payment are set up.</p>",
+    cc_on:"Subtitles: on (if the channel broadcasts them)",cc_off:"Subtitles: off",cc_none:"This channel does not broadcast subtitles here.",fs_btn:"⛶ Full screen",fs_exit:"✕ Exit full screen",fs_label:"Full screen",
+    vol_label:"Volume",text_big_on:"Larger text: on",text_big_off:"Larger text: off"},
+  tr:{price_pill:"£14.99 / ay",nav_films:"Film ve dizi",nav_watch:"Şimdi izle",films_title:'Film ve <span class="accent">diziler</span> — şimdi yayında',films_sub:"Film ve dizi kanalları burada: <strong>{films} kanal burada açılıyor ve şu an yayın yapıyor</strong> — Türk dizileri (ATV, Show TV, NOW, A2, Show Turk), gün boyu filmler (Cine 1, GREAT! movies, MovieSphere, wedotv Movies) ve daha fazlası.",films_note:"Bulgar film kanalları aşağıdaki tam listede, ama yayıncılar onları bu sitede ücretsiz vermiyor — yukarıdakiler gerçekten çalışanlar.",films_all:"Film ve dizi kanallarının hepsini gör ({films}) ↓",nav_channels:"Kanallar",nav_sub:"Abonelik",nav_tv:"Televizyonda",
+    lang_label:"Dil",a11y_label:"Okuma:",big_text:"A+ Büyük yazı",cc_btn:"CC Altyazı",cc_note:"Altyazı, kanal yayınlıyorsa açılır.",
+    quick_title:"Burada açılan kanallar",
+    quick_sub:"12.12.2026'da internette kontrol edildi: <strong>{opening} kanal bu sayfada hemen, VPN'siz açılıyor</strong> — Bulgar, Türk, Rumen, Yunan, filmler, çocuk, spor ve haber. Dokun ve izle. Ses kendiliğinden başlar; kanallar ekrandaki oklarla değişir.",
+    quick_note:"bTV, NOVA ve BNT aşağıdaki tam listede — İngiltere'den Bulgar sunuculu (Sofya) VPN isterler. Ücretli spor ve film kanalları yayıncılar tarafından ücretsiz verilmediği için çalışan listesinde değil.",
+    quick_working:"Çalışan {opening} kanalın hepsini gör ↓",quick_bg:"Bulgar kanallarının hepsini gör ↓",
+    hero_title:'Bulgaristan ve dünyadan <span class="accent">canlı TV</span>',
+    lede:"{countries} ülkeden {total} kanal — {opening} tanesi burada açılıyor: Bulgar, Türk, Rumen, Yunan, İngiliz, filmler ve diziler, çocuk, müzik, spor ve haber. Telefon, bilgisayar veya televizyonda.",
+    cta_channels:"Kanalları gör",cta_sub:"Abonelik £14.99",stat_opening:"kanal burada açılıyor",stat_all:"kanal toplam",stat_countries:"ülke",
+    remote_hint:"↑ ↓ oklar kanal, ← → ses değiştirir",
+    channels_title:"Kanallar",channels_sub:"Ülke veya kategori seç — ya da isimle ara. Burada açılan kanallar önce gelir.",
+    search_label:"Kanal ara",search_ph:"Kanal ara… örn. Cine 1, film, TRT",
+    access_all:"Hepsi",access_opening:"Burada açılanlar",access_free:"Ücretsiz",access_test:"Test için açık",access_fav:"Favoriler",
+    country_label:"Ülke",cat_label:"Kategori",all_countries:"Tüm ülkeler",all_cats:"Hepsi",
+    result_one:"1 kanal",result_many:"{n} kanal",empty_text:"Bu filtrelere uyan kanal yok.",reset_filters:"Filtreleri temizle",
+    badge_opening:"▶ BURADA AÇILIYOR",badge_free:"ÜCRETSİZ",badge_test:"TEST İÇİN AÇIK",watch:"▶ İzle",watch_live:"▶ Canlı izle",
+    official_btn:"▶ Resmi sitede izle",nova_btn:"▶ NOVA'da izle",
+    plans_title:"Abonelik",plans_sub:"Çalışan kanallar test süresince ücretsiz. Tam paket ayda £14.99 planlanıyor.",
+    free_title:"Ücretsiz",per_month:"/ ay",free_cta:"Çalışanları izle",premium_title:"TV Box Tam erişim (planlanan)",
+    plan_li1:"{opening} kanal burada açılıyor — 12.12.2026 kontrol edildi",plan_li2:"Bulgar, Türk, Rumen ve Yunan kanalları, filmler, çocuk ve müzik",
+    plan_li3:"Telefon, bilgisayar ve akıllı TV'de çalışır",plan_li4:"Kayıt yok, kart yok",
+    plan_li5:"{countries} ülkeden {total} kanallık katalog",plan_li6:"Spor ve film kanalları — yayıncılarla haklar anlaşılınca",
+    plan_li7:"Avrupa'nın her yerinden kanallar tek yerde",plan_li8:"Filmler, diziler, müzik, çocuk ve haber",
+    subscribe_btn:"Abonelik nasıl çalışacak",prem_note:"Çalışan kanallar şimdilik test için açık. Ödeme henüz bağlı değil; fiyat planlanan fiyattır.",
+    devices_title:"Televizyonda izle",devices_sub:"TV Box bir web sitesidir — her yerde açılır, kurulum yok.",
+    dev1_t:"Akıllı televizyon",dev1_p:"Televizyonun tarayıcısını aç ve TV Box adresini yaz. Kanalları kumandayla seç.",
+    dev2_t:"Telefon ve tablet",dev2_p:"Android ve iPhone tarayıcısında açılır. Chromecast veya AirPlay ile görüntü büyük ekrana gider.",
+    dev3_t:"Bilgisayar",dev3_p:"Tek tıkla tam ekran. ↑ ↓ kanal, ← → ses — kumanda gibi.",
+    footer:"<strong>TV Box</strong> — tarayıcıda canlı TV. Yayınlar, yayıncıların resmi ücretsiz akışlarından gelir; tüm kanallar ve markalar sahiplerine aittir, kullanılabilirlik haklara ve izleyicinin ülkesine bağlıdır.",
+    modal_ok:"Anladım",
+    player_hint:"↑ ↓ oklar — kanal, ← → — ses. CC, kanal yayınlıyorsa altyazıyı açar (sağır ve işitme güçlüğü çekenler için).",
+    meta_opening:"burada açılıyor",meta_free:"ücretsiz",meta_test:"test için açık",
+    loading:"{name} yükleniyor… birkaç saniye bekle.",
+    fail:"{name} burada başlamadı — yayın başka ülkeyle sınırlı veya geçici olarak yok olabilir. Biraz sonra tekrar dene.",
+    official_text:"{name}, yayıncının resmi sitesinde ücretsiz izlenir.",
+    test_text:"{name} katalogda, ama yayıncı bu site için henüz ücretsiz yayın vermiyor, bu yüzden burada video yok.",
+    geo_text:"Önemli: {name} canlı yayını sadece Bulgaristan'dan verir. İngiltere'den Bulgar sunuculu (Sofya) VPN yardımcı olur. Düğme resmi siteyi açar.",
+    fav_add:"Favorilere ekle: ",fav_remove:"Favorilerden çıkar: ",
+    sub_title:"Abonelik £14.99 / ay",
+    sub_body:"<p>TV Box tam paketi ayda <strong>£14.99</strong> planlanıyor.</p><p>Şimdilik {opening} kanal burada test için ücretsiz açılıyor, kayıt yok. Abonelik, haklar ve kart ödemesi hazır olunca başlayacak.</p>",
+    cc_on:"Altyazı: açık (kanal yayınlıyorsa)",cc_off:"Altyazı: kapalı",cc_none:"Bu kanal burada altyazı yayınlamıyor.",fs_btn:"⛶ Tam ekran",fs_exit:"✕ Küçük ekran",fs_label:"Tam ekran",
+    vol_label:"Ses",text_big_on:"Büyük yazı: açık",text_big_off:"Büyük yazı: kapalı"},
+  ro:{price_pill:"£14.99 / lună",nav_films:"Filme și seriale",nav_watch:"Vezi acum",films_title:'Filme și <span class="accent">seriale</span> — acum',films_sub:"Iată canalele de filme și seriale: <strong>{films} canale se deschid aici și merg chiar acum</strong> — seriale turcești (ATV, Show TV, NOW, A2, Show Turk), filme toată ziua (Cine 1, GREAT! movies, MovieSphere, wedotv Movies) și altele.",films_note:"Canalele bulgare de filme sunt în lista completă de mai jos, dar televiziunile nu le dau gratuit pe acest site — sus sunt cele care merg cu adevărat.",films_all:"Vezi toate cele {films} canale de filme și seriale ↓",nav_channels:"Canale",nav_sub:"Abonament",nav_tv:"La televizor",
+    lang_label:"Limbă",a11y_label:"Citire:",big_text:"A+ Text mai mare",cc_btn:"CC Subtitrări",cc_note:"Subtitrările pornesc când canalul le transmite.",
+    quick_title:"Canale care se deschid aici",
+    quick_sub:"Verificat pe internet la 12.12.2026: <strong>{opening} canale pornesc pe această pagină, imediat, fără VPN</strong> — bulgare, turcești, românești, grecești, filme, copii, sport și știri. Apasă și privește.",
+    quick_note:"bTV, NOVA și BNT sunt în lista completă mai jos — din Anglia cer VPN cu server bulgar (Sofia). Canalele plătite de sport și filme nu sunt date gratuit de televiziuni.",
+    quick_working:"Vezi toate cele {opening} canale care merg ↓",quick_bg:"Vezi toate canalele bulgare ↓",
+    hero_title:'Televiziune <span class="accent">în direct</span>, din Bulgaria și din lume',
+    lede:"{total} canale din {countries} țări — {opening} se deschid chiar aici: bulgare, turcești, românești, grecești, englezești, filme și seriale, copii, muzică, sport și știri.",
+    cta_channels:"Vezi canalele",cta_sub:"Abonament £14.99",stat_opening:"canale se deschid aici",stat_all:"canale în total",stat_countries:"țări",
+    remote_hint:"Săgețile ↑ ↓ schimbă canalul, ← → volumul",
+    channels_title:"Canale",channels_sub:"Alege țara sau categoria — sau caută după nume. Canalele care se deschid aici sunt primele.",
+    search_label:"Caută canal",search_ph:"Caută canal… ex. Cine 1, filme, TRT",
+    access_all:"Toate",access_opening:"Se deschid aici",access_free:"Gratuite",access_test:"Deschise pentru test",access_fav:"Favorite",
+    country_label:"Țară",cat_label:"Categorie",all_countries:"Toate țările",all_cats:"Toate",
+    result_one:"1 canal",result_many:"{n} canale",empty_text:"Niciun canal pentru aceste filtre.",reset_filters:"Șterge filtrele",
+    badge_opening:"▶ SE DESCHIDE AICI",badge_free:"GRATUIT",badge_test:"DESCHIS PENTRU TEST",watch:"▶ Vezi",watch_live:"▶ Vezi în direct",
+    official_btn:"▶ Vezi pe site-ul oficial",nova_btn:"▶ Vezi pe NOVA",
+    plans_title:"Abonament",plans_sub:"Canalele care merg sunt gratuite în test. Pachetul complet e planificat la £14.99 pe lună.",
+    free_title:"Gratuit",per_month:"/ lună",free_cta:"Vezi canalele care merg",premium_title:"TV Box Acces complet (planificat)",
+    plan_li1:"{opening} canale se deschid aici — verificate la 12.12.2026",plan_li2:"Canale bulgare, turcești, românești și grecești, filme, copii și muzică",
+    plan_li3:"Merge pe telefon, calculator și televizor smart",plan_li4:"Fără înregistrare și fără card",
+    plan_li5:"Catalog cu {total} canale din {countries} țări",plan_li6:"Canale de sport și filme — după acordul drepturilor",
+    plan_li7:"Canale din toată Europa într-un loc",plan_li8:"Filme, seriale, muzică, copii și știri",
+    subscribe_btn:"Cum va funcționa abonamentul",prem_note:"Canalele care merg sunt deblocate pentru test. Plata nu e încă conectată; prețul e planificat.",
+    devices_title:"Vezi la televizor",devices_sub:"TV Box e un site — se deschide oriunde, fără instalare.",
+    dev1_t:"Televizor smart",dev1_p:"Deschide browserul televizorului și scrie adresa TV Box. Alege canalele cu telecomanda.",
+    dev2_t:"Telefon și tabletă",dev2_p:"Se deschide în orice browser Android și iPhone. Cu Chromecast sau AirPlay imaginea merge pe ecranul mare.",
+    dev3_t:"Calculator",dev3_p:"Ecran complet cu un clic. Săgețile ↑ ↓ schimbă canalul, ← → volumul.",
+    footer:"<strong>TV Box</strong> — televiziune în direct în browser. Transmisiile vin din fluxurile gratuite oficiale ale televiziunilor; disponibilitatea depinde de drepturi și de țara privitorului.",
+    modal_ok:"Am înțeles",
+    player_hint:"Săgețile ↑ ↓ — canal, ← → — volum. CC pornește subtitrările când canalul le transmite (pentru surzi și hipoacuzici).",
+    meta_opening:"se deschide aici",meta_free:"gratuit",meta_test:"deschis pentru test",
+    loading:"Se încarcă {name}… așteaptă câteva secunde.",
+    fail:"{name} nu a pornit aici — transmisia poate fi limitată la altă țară sau temporar indisponibilă.",
+    official_text:"{name} se vede gratuit pe site-ul oficial al televiziunii.",
+    test_text:"{name} e în catalog, dar televiziunea nu dă încă transmisie gratuită pentru acest site.",
+    geo_text:"Important: {name} transmite în direct doar din Bulgaria. Din Anglia ajută un VPN cu server bulgar (Sofia).",
+    fav_add:"Adaugă la favorite: ",fav_remove:"Scoate de la favorite: ",
+    sub_title:"Abonament £14.99 / lună",
+    sub_body:"<p>Pachetul complet TV Box e planificat la <strong>£14.99 pe lună</strong>.</p><p>Deocamdată {opening} canale se deschid aici gratuit pentru test.</p>",
+    cc_on:"Subtitrări: pornite (dacă canalul le transmite)",cc_off:"Subtitrări: oprite",cc_none:"Acest canal nu transmite subtitrări aici.",fs_btn:"⛶ Ecran mare",fs_exit:"✕ Ecran mic",fs_label:"Ecran mare",
+    vol_label:"Volum",text_big_on:"Text mai mare: pornit",text_big_off:"Text mai mare: oprit"},
+  el:{price_pill:"£14.99 / μήνα",nav_films:"Ταινίες και σειρές",nav_watch:"Δες τώρα",films_title:'Ταινίες και <span class="accent">σειρές</span> — τώρα',films_sub:"Να τα κανάλια με ταινίες και σειρές: <strong>{films} κανάλια ανοίγουν εδώ και παίζουν τώρα</strong> — τουρκικές σειρές (ATV, Show TV, NOW, A2, Show Turk), ταινίες όλη μέρα (Cine 1, GREAT! movies, MovieSphere, wedotv Movies) και άλλα.",films_note:"Τα βουλγαρικά κανάλια ταινιών είναι στην πλήρη λίστα παρακάτω, αλλά οι τηλεοράσεις δεν τα δίνουν δωρεάν εδώ — επάνω είναι αυτά που παίζουν πραγματικά.",films_all:"Δες και τα {films} κανάλια ταινιών και σειρών ↓",nav_channels:"Κανάλια",nav_sub:"Συνδρομή",nav_tv:"Στην τηλεόραση",
+    lang_label:"Γλώσσα",a11y_label:"Ανάγνωση:",big_text:"Α+ Μεγαλύτερα γράμματα",cc_btn:"CC Υπότιτλοι",cc_note:"Οι υπότιτλοι ανοίγουν όταν το κανάλι τους μεταδίδει.",
+    quick_title:"Κανάλια που ανοίγουν εδώ",
+    quick_sub:"Ελέγχθηκε στο διαδίκτυο στις 12.12.2026: <strong>{opening} κανάλια παίζουν σε αυτή τη σελίδα, αμέσως, χωρίς VPN</strong> — βουλγαρικά, τουρκικά, ρουμανικά, ελληνικά, ταινίες, παιδικά, αθλητικά και ειδήσεις.",
+    quick_note:"Τα bTV, NOVA και BNT είναι στην πλήρη λίστα παρακάτω — από την Αγγλία θέλουν VPN με βουλγαρικό διακομιστή (Σόφια).",
+    quick_working:"Δες και τα {opening} κανάλια που δουλεύουν ↓",quick_bg:"Δες όλα τα βουλγαρικά κανάλια ↓",
+    hero_title:'Τηλεόραση <span class="accent">ζωντανά</span>, από Βουλγαρία και κόσμο',
+    lede:"{total} κανάλια από {countries} χώρες — {opening} ανοίγουν εδώ: βουλγαρικά, τουρκικά, ρουμανικά, ελληνικά, αγγλικά, ταινίες και σειρές, παιδικά, μουσική, αθλητικά και ειδήσεις.",
+    cta_channels:"Δες τα κανάλια",cta_sub:"Συνδρομή £14.99",stat_opening:"κανάλια ανοίγουν εδώ",stat_all:"κανάλια συνολικά",stat_countries:"χώρες",
+    remote_hint:"Βέλη ↑ ↓ αλλάζουν κανάλι, ← → ένταση",
+    channels_title:"Κανάλια",channels_sub:"Διάλεξε χώρα ή κατηγορία — ή ψάξε με όνομα. Πρώτα τα κανάλια που ανοίγουν εδώ.",
+    search_label:"Αναζήτηση καναλιού",search_ph:"Ψάξε κανάλι… π.χ. Cine 1, ταινίες, TRT",
+    access_all:"Όλα",access_opening:"Ανοίγουν εδώ",access_free:"Δωρεάν",access_test:"Ανοιχτά για δοκιμή",access_fav:"Αγαπημένα",
+    country_label:"Χώρα",cat_label:"Κατηγορία",all_countries:"Όλες οι χώρες",all_cats:"Όλα",
+    result_one:"1 κανάλι",result_many:"{n} κανάλια",empty_text:"Κανένα κανάλι με αυτά τα φίλτρα.",reset_filters:"Καθάρισε τα φίλτρα",
+    badge_opening:"▶ ΑΝΟΙΓΕΙ ΕΔΩ",badge_free:"ΔΩΡΕΑΝ",badge_test:"ΑΝΟΙΧΤΟ ΓΙΑ ΔΟΚΙΜΗ",watch:"▶ Δες",watch_live:"▶ Δες ζωντανά",
+    official_btn:"▶ Δες στην επίσημη σελίδα",nova_btn:"▶ Δες στο NOVA",
+    plans_title:"Συνδρομή",plans_sub:"Τα κανάλια που δουλεύουν είναι δωρεάν στη δοκιμή. Το πλήρες πακέτο σχεδιάζεται στα £14.99 το μήνα.",
+    free_title:"Δωρεάν",per_month:"/ μήνα",free_cta:"Δες όσα δουλεύουν",premium_title:"TV Box Πλήρης πρόσβαση (σχεδιασμένη)",
+    plan_li1:"{opening} κανάλια ανοίγουν εδώ — ελέγχθηκαν 12.12.2026",plan_li2:"Βουλγαρικά, τουρκικά, ρουμανικά και ελληνικά κανάλια, ταινίες, παιδικά και μουσική",
+    plan_li3:"Δουλεύει σε κινητό, υπολογιστή και smart TV",plan_li4:"Χωρίς εγγραφή και κάρτα",
+    plan_li5:"Κατάλογος {total} καναλιών από {countries} χώρες",plan_li6:"Αθλητικά και ταινίες — μετά τη συμφωνία δικαιωμάτων",
+    plan_li7:"Κανάλια από όλη την Ευρώπη σε ένα μέρος",plan_li8:"Ταινίες, σειρές, μουσική, παιδικά και ειδήσεις",
+    subscribe_btn:"Πώς θα δουλεύει η συνδρομή",prem_note:"Τα κανάλια που δουλεύουν είναι ανοιχτά για δοκιμή. Η πληρωμή δεν έχει συνδεθεί ακόμη.",
+    devices_title:"Δες στην τηλεόραση",devices_sub:"Το TV Box είναι ιστοσελίδα — ανοίγει παντού, χωρίς εγκατάσταση.",
+    dev1_t:"Smart τηλεόραση",dev1_p:"Άνοιξε τον browser της τηλεόρασης και γράψε τη διεύθυνση TV Box.",
+    dev2_t:"Κινητό και tablet",dev2_p:"Ανοίγει σε κάθε browser Android και iPhone. Με Chromecast ή AirPlay πάει στη μεγάλη οθόνη.",
+    dev3_t:"Υπολογιστής",dev3_p:"Πλήρης οθόνη με ένα κλικ. Βέλη ↑ ↓ κανάλι, ← → ένταση.",
+    footer:"<strong>TV Box</strong> — ζωντανή τηλεόραση στον browser. Οι μεταδόσεις έρχονται από τις επίσημες δωρεάν ροές των σταθμών.",
+    modal_ok:"Κατάλαβα",
+    player_hint:"Βέλη ↑ ↓ — κανάλι, ← → — ένταση. Το CC ανοίγει υπότιτλους όταν το κανάλι τους μεταδίδει (για κωφούς και βαρήκοους).",
+    meta_opening:"ανοίγει εδώ",meta_free:"δωρεάν",meta_test:"ανοιχτό για δοκιμή",
+    loading:"Φορτώνει {name}… περίμενε λίγα δευτερόλεπτα.",
+    fail:"Το {name} δεν ξεκίνησε εδώ — η μετάδοση μπορεί να περιορίζεται σε άλλη χώρα.",
+    official_text:"Το {name} φαίνεται δωρεάν στην επίσημη σελίδα του σταθμού.",
+    test_text:"Το {name} είναι στον κατάλογο, αλλά ο σταθμός δεν δίνει ακόμη δωρεάν μετάδοση για αυτή τη σελίδα.",
+    geo_text:"Σημαντικό: το {name} μεταδίδει ζωντανά μόνο από τη Βουλγαρία. Από την Αγγλία βοηθά VPN με βουλγαρικό διακομιστή (Σόφια).",
+    fav_add:"Πρόσθεσε στα αγαπημένα: ",fav_remove:"Βγάλε από τα αγαπημένα: ",
+    sub_title:"Συνδρομή £14.99 / μήνα",
+    sub_body:"<p>Το πλήρες πακέτο TV Box σχεδιάζεται στα <strong>£14.99 το μήνα</strong>.</p><p>Προς το παρόν {opening} κανάλια ανοίγουν εδώ δωρεάν για δοκιμή.</p>",
+    cc_on:"Υπότιτλοι: ανοιχτοί (αν τους μεταδίδει το κανάλι)",cc_off:"Υπότιτλοι: κλειστοί",cc_none:"Αυτό το κανάλι δεν μεταδίδει υπότιτλους εδώ.",fs_btn:"⛶ Μεγάλη οθόνη",fs_exit:"✕ Μικρή οθόνη",fs_label:"Μεγάλη οθόνη",
+    vol_label:"Ένταση",text_big_on:"Μεγαλύτερα γράμματα: ανοιχτά",text_big_off:"Μεγαλύτερα γράμματα: κλειστά"}
+  };
+  /* de/fr/es/it: English base with translated key labels */
+  ["de","fr","es","it"].forEach(function(l){ STR[l] = Object.assign({}, STR.en); });
+  Object.assign(STR.de,{lang_label:"Sprache",nav_films:"Filme & Serien",films_title:'Filme & <span class="accent">Serien</span> — jetzt',films_all:"Alle {films} Film- & Seriensender ↓",nav_watch:"Jetzt ansehen",nav_channels:"Sender",nav_sub:"Abo",quick_title:"Sender, die hier öffnen",channels_title:"Sender",access_all:"Alle",access_opening:"Öffnen hier",access_free:"Kostenlos",access_fav:"Favoriten",country_label:"Land",cat_label:"Kategorie",all_countries:"Alle Länder",all_cats:"Alle",badge_opening:"▶ ÖFFNET HIER",watch:"▶ Ansehen",modal_ok:"Verstanden",big_text:"A+ Größerer Text",cc_btn:"CC Untertitel",vol_label:"Lautstärke",remote_hint:"Pfeile ↑ ↓ Sender, ← → Lautstärke"});
+  Object.assign(STR.fr,{lang_label:"Langue",nav_films:"Films et séries",films_title:'Films et <span class="accent">séries</span> — maintenant',films_all:"Toutes les {films} chaînes films et séries ↓",nav_watch:"Regarder",nav_channels:"Chaînes",nav_sub:"Abonnement",quick_title:"Chaînes qui s'ouvrent ici",channels_title:"Chaînes",access_all:"Toutes",access_opening:"S'ouvrent ici",access_free:"Gratuites",access_fav:"Favoris",country_label:"Pays",cat_label:"Catégorie",all_countries:"Tous les pays",all_cats:"Toutes",badge_opening:"▶ S'OUVRE ICI",watch:"▶ Regarder",modal_ok:"Compris",big_text:"A+ Texte plus grand",cc_btn:"CC Sous-titres",vol_label:"Volume",remote_hint:"Flèches ↑ ↓ chaîne, ← → volume"});
+  Object.assign(STR.es,{lang_label:"Idioma",nav_films:"Películas y series",films_title:'Películas y <span class="accent">series</span> — ahora',films_all:"Ver los {films} canales de películas y series ↓",nav_watch:"Ver ahora",nav_channels:"Canales",nav_sub:"Suscripción",quick_title:"Canales que se abren aquí",channels_title:"Canales",access_all:"Todos",access_opening:"Se abren aquí",access_free:"Gratis",access_fav:"Favoritos",country_label:"País",cat_label:"Categoría",all_countries:"Todos los países",all_cats:"Todas",badge_opening:"▶ SE ABRE AQUÍ",watch:"▶ Ver",modal_ok:"Entendido",big_text:"A+ Texto más grande",cc_btn:"CC Subtítulos",vol_label:"Volumen",remote_hint:"Flechas ↑ ↓ canal, ← → volumen"});
+  Object.assign(STR.it,{lang_label:"Lingua",nav_films:"Film e serie",films_title:'Film e <span class="accent">serie</span> — ora',films_all:"Vedi tutti i {films} canali film e serie ↓",nav_watch:"Guarda ora",nav_channels:"Canali",nav_sub:"Abbonamento",quick_title:"Canali che si aprono qui",channels_title:"Canali",access_all:"Tutti",access_opening:"Si aprono qui",access_free:"Gratuiti",access_fav:"Preferiti",country_label:"Paese",cat_label:"Categoria",all_countries:"Tutti i paesi",all_cats:"Tutte",badge_opening:"▶ SI APRE QUI",watch:"▶ Guarda",modal_ok:"Capito",big_text:"A+ Testo più grande",cc_btn:"CC Sottotitoli",vol_label:"Volume",remote_hint:"Frecce ↑ ↓ canale, ← → volume"});
+
+  var COUNTRY_EN = {BG:"Bulgaria",RO:"Romania",TR:"Turkey",GR:"Greece",GB:"England",RS:"Serbia",MK:"North Macedonia",IT:"Italy",ES:"Spain",DE:"Germany",FR:"France",UA:"Ukraine",PL:"Poland",HU:"Hungary",CZ:"Czechia",SK:"Slovakia",HR:"Croatia",BA:"Bosnia and Herzegovina",AL:"Albania",NL:"Netherlands",PT:"Portugal",QA:"Qatar",JP:"Japan"};
+  var CAT_I18N = {
+    bg:{"Общи":"Общи","Новини":"Новини","Спорт":"Спорт","Филми и сериали":"Филми и сериали","Музика":"Музика","Детски":"Детски"},
+    en:{"Общи":"General","Новини":"News","Спорт":"Sport","Филми и сериали":"Films & series","Музика":"Music","Детски":"Kids"},
+    tr:{"Общи":"Genel","Новини":"Haber","Спорт":"Spor","Филми и сериали":"Film ve dizi","Музика":"Müzik","Детски":"Çocuk"},
+    ro:{"Общи":"Generale","Новини":"Știri","Спорт":"Sport","Филми и сериали":"Filme și seriale","Музика":"Muzică","Детски":"Copii"},
+    el:{"Общи":"Γενικά","Новини":"Ειδήσεις","Спорт":"Αθλητικά","Филми и сериали":"Ταινίες και σειρές","Музика":"Μουσική","Детски":"Παιδικά"},
+    de:{"Общи":"Allgemein","Новини":"Nachrichten","Спорт":"Sport","Филми и сериали":"Filme & Serien","Музика":"Musik","Детски":"Kinder"},
+    fr:{"Общи":"Général","Новини":"Infos","Спорт":"Sport","Филми и сериали":"Films et séries","Музика":"Musique","Детски":"Enfants"},
+    es:{"Общи":"General","Новини":"Noticias","Спорт":"Deporte","Филми и сериали":"Películas y series","Музика":"Música","Детски":"Niños"},
+    it:{"Общи":"Generale","Новини":"Notizie","Спорт":"Sport","Филми и сериали":"Film e serie","Музика":"Musica","Детски":"Bambini"}
+  };
+  function t(key, vars){
+    var s = (STR[LANG] && STR[LANG][key]) || STR.en[key] || key;
+    if(vars) Object.keys(vars).forEach(function(k){ s = s.split("{"+k+"}").join(vars[k]); });
+    return s;
+  }
+  function countryName(code){ return LANG === "bg" ? COUNTRIES[code] : (COUNTRY_EN[code] || COUNTRIES[code]); }
+  function catName(cat){ return (CAT_I18N[LANG] && CAT_I18N[LANG][cat]) || cat; }
+
+
+  /* name, country, category, free, official link (free channels only) */
+  var RAW = [
+    ["bTV","BG","Общи",1,"https://btvplus.bg/live"],
+    ["NOVA","BG","Общи",1,"https://nova.bg/live"],
+    ["БНТ 1","BG","Общи",1,"https://tv.bnt.bg/"],
+    ["БНТ 2","BG","Общи",1,"https://tv.bnt.bg/bnt2"],
+    ["Диема Фемили","BG","Филми и сериали",1,"https://diemafamily.nova.bg/"],
+    ["Планета ТВ","BG","Музика",1,"http://planeta.tv"],
+    ["The Voice","BG","Музика",1,"https://www.thevoice.bg"],
+    ["Magic TV","BG","Музика",1,"https://www.magic.bg"],
+    ["SuperToons","BG","Детски",1,"https://www.supertoons.bg"],
+    ["Bulgaria ON AIR","BG","Новини",1,"https://www.bgonair.bg"],
+
+    ["Diema Sport","BG","Спорт",0,""],
+    ["Diema Sport 2","BG","Спорт",0,""],
+    ["Diema Sport 3","BG","Спорт",0,""],
+    ["NOVA Sport","BG","Спорт",0,""],
+    ["RING","BG","Спорт",0,""],
+    ["bTV Action","BG","Филми и сериали",0,""],
+    ["bTV Cinema","BG","Филми и сериали",0,""],
+    ["bTV Comedy","BG","Филми и сериали",0,""],
+    ["Кино Нова","BG","Филми и сериали",0,""],
+    ["Диема","BG","Филми и сериали",0,""],
+    ["Планета Фолк","BG","Музика",0,""],
+    ["Планета HD","BG","Музика",0,""],
+
+    ["PRO TV","RO","Общи",0,""],
+    ["Antena 1","RO","Общи",0,""],
+    ["TVR 1","RO","Общи",0,""],
+    ["Kanal D România","RO","Филми и сериали",0,""],
+    ["Digi Sport 1","RO","Спорт",0,""],
+
+    ["TRT 1","TR","Общи",0,""],
+    ["ATV","TR","Филми и сериали",0,""],
+    ["Show TV","TR","Филми и сериали",0,""],
+    ["Kanal D","TR","Филми и сериали",0,""],
+    ["beIN Sports Türkiye","TR","Спорт",0,""],
+
+    ["ERT1","GR","Общи",0,""],
+    ["ANT1","GR","Общи",0,""],
+    ["Mega","GR","Общи",0,""],
+    ["Alpha TV","GR","Филми и сериали",0,""],
+    ["Novasports 1","GR","Спорт",0,""],
+
+    ["BBC One","GB","Общи",0,""],
+    ["ITV1","GB","Общи",0,""],
+    ["Channel 4","GB","Общи",0,""],
+    ["Sky Sports Main Event","GB","Спорт",0,""],
+    ["TNT Sports 1","GB","Спорт",0,""],
+    ["CBBC","GB","Детски",0,""],
+
+    ["RTS 1","RS","Общи",0,""],
+    ["Pink","RS","Общи",0,""],
+    ["Prva","RS","Общи",0,""],
+    ["Happy TV","RS","Филми и сериали",0,""],
+    ["Arena Sport 1","RS","Спорт",0,""],
+
+    ["МРТ 1","MK","Общи",0,""],
+    ["Сител","MK","Общи",0,""],
+    ["Канал 5","MK","Общи",0,""],
+    ["Алфа ТВ","MK","Новини",0,""],
+    ["МРТ 2","MK","Общи",0,""],
+
+    ["Rai 1","IT","Общи",0,""],
+    ["Canale 5","IT","Общи",0,""],
+    ["Italia 1","IT","Филми и сериали",0,""],
+    ["La7","IT","Новини",0,""],
+    ["Sky Sport Uno","IT","Спорт",0,""],
+
+    ["La 1","ES","Общи",0,""],
+    ["Antena 3","ES","Общи",0,""],
+    ["Telecinco","ES","Общи",0,""],
+    ["Cuatro","ES","Филми и сериали",0,""],
+    ["Movistar Vamos","ES","Спорт",0,""],
+
+    ["Das Erste","DE","Общи",0,""],
+    ["ZDF","DE","Общи",0,""],
+    ["RTL","DE","Общи",0,""],
+    ["ProSieben","DE","Филми и сериали",0,""],
+    ["Sky Sport Bundesliga","DE","Спорт",0,""],
+
+    ["TF1","FR","Общи",0,""],
+    ["France 2","FR","Общи",0,""],
+    ["M6","FR","Общи",0,""],
+    ["Canal+","FR","Филми и сериали",0,""],
+    ["beIN Sports 1","FR","Спорт",0,""],
+
+    /* още български */
+    ["bTV Lady","BG","Филми и сериали",0,""],
+    ["bTV Story","BG","Филми и сериали",0,""],
+    ["Nova News","BG","Новини",0,""],
+    ["Euronews Bulgaria","BG","Новини",0,""],
+    ["Евроком","BG","Общи",0,""],
+    ["TV1","BG","Общи",0,""],
+    ["Канал 3","BG","Новини",0,""],
+    ["Travel TV","BG","Общи",0,""],
+    ["Фолклор ТВ","BG","Музика",0,""],
+    ["Hit Mix Music","BG","Музика",0,""],
+    ["City TV","BG","Музика",0,""],
+    ["Фен ТВ","BG","Музика",0,""],
+    ["Balkanika","BG","Музика",0,""],
+    ["DSTV","BG","Музика",0,""],
+    ["БНТ 3","BG","Спорт",0,""],
+    ["БНТ 4","BG","Общи",0,""],
+
+    /* още от съществуващите държави */
+    ["Prima TV","RO","Общи",0,""],
+    ["Pro Arena","RO","Спорт",0,""],
+    ["Digi24","RO","Новини",0,""],
+    ["Antena Stars","RO","Филми и сериали",0,""],
+    ["Happy Channel","RO","Филми и сериали",0,""],
+    ["Prima Sport 1","RO","Спорт",0,""],
+
+    ["Star TV","TR","Общи",0,""],
+    ["NOW","TR","Филми и сериали",0,""],
+    ["TV8","TR","Общи",0,""],
+    ["Habertürk","TR","Новини",0,""],
+    ["CNN Türk","TR","Новини",0,""],
+    ["TRT Spor","TR","Спорт",0,""],
+    ["A Spor","TR","Спорт",0,""],
+    ["Kral Pop","TR","Музика",0,""],
+
+    ["SKAI","GR","Общи",0,""],
+    ["OPEN TV","GR","Общи",0,""],
+    ["Star Channel","GR","Филми и сериали",0,""],
+    ["ERT2","GR","Общи",0,""],
+    ["ERT3","GR","Общи",0,""],
+    ["Cosmote Sport 1","GR","Спорт",0,""],
+
+    ["BBC Two","GB","Общи",0,""],
+    ["Channel 5","GB","Общи",0,""],
+    ["ITV2","GB","Филми и сериали",0,""],
+    ["E4","GB","Филми и сериали",0,""],
+    ["Film4","GB","Филми и сериали",0,""],
+    ["Dave","GB","Филми и сериали",0,""],
+    ["BBC News","GB","Новини",0,""],
+    ["Sky News","GB","Новини",0,""],
+    ["Sky Cinema Premiere","GB","Филми и сериали",0,""],
+    ["Eurosport 1","GB","Спорт",0,""],
+    ["CBeebies","GB","Детски",0,""],
+
+    ["RTS 2","RS","Общи",0,""],
+    ["B92","RS","Общи",0,""],
+    ["Nova S","RS","Общи",0,""],
+    ["Sport Klub 1","RS","Спорт",0,""],
+    ["Grand TV","RS","Музика",0,""],
+    ["DM Sat","RS","Музика",0,""],
+
+    ["Телма","MK","Общи",0,""],
+    ["24 Вести","MK","Новини",0,""],
+    ["Наша ТВ","MK","Общи",0,""],
+    ["ТВ Сонце","MK","Общи",0,""],
+
+    ["Rai 2","IT","Общи",0,""],
+    ["Rai 3","IT","Общи",0,""],
+    ["Rete 4","IT","Общи",0,""],
+    ["Sky TG24","IT","Новини",0,""],
+    ["Eurosport Italia","IT","Спорт",0,""],
+
+    ["La 2","ES","Общи",0,""],
+    ["laSexta","ES","Общи",0,""],
+    ["Neox","ES","Филми и сериали",0,""],
+    ["Gol Play","ES","Спорт",0,""],
+    ["Eurosport España","ES","Спорт",0,""],
+
+    ["Sat.1","DE","Общи",0,""],
+    ["VOX","DE","Общи",0,""],
+    ["kabel eins","DE","Филми и сериали",0,""],
+    ["RTL Zwei","DE","Общи",0,""],
+    ["n-tv","DE","Новини",0,""],
+    ["Eurosport Deutschland","DE","Спорт",0,""],
+
+    ["France 3","FR","Общи",0,""],
+    ["France 5","FR","Общи",0,""],
+    ["Arte","FR","Общи",0,""],
+    ["BFMTV","FR","Новини",0,""],
+    ["RMC Sport 1","FR","Спорт",0,""],
+    ["Eurosport France","FR","Спорт",0,""],
+
+    /* нови държави */
+    ["1+1","UA","Общи",0,""],
+    ["СТБ","UA","Общи",0,""],
+    ["ICTV","UA","Общи",0,""],
+    ["Новий канал","UA","Филми и сериали",0,""],
+    ["Суспільне","UA","Общи",0,""],
+
+    ["TVP1","PL","Общи",0,""],
+    ["TVP2","PL","Общи",0,""],
+    ["Polsat","PL","Общи",0,""],
+    ["TVN","PL","Общи",0,""],
+    ["Canal+ Sport Polska","PL","Спорт",0,""],
+
+    ["M1","HU","Общи",0,""],
+    ["RTL Magyarország","HU","Общи",0,""],
+    ["TV2 Magyarország","HU","Общи",0,""],
+    ["Sport1 Magyarország","HU","Спорт",0,""],
+
+    ["ČT1","CZ","Общи",0,""],
+    ["TV Nova","CZ","Общи",0,""],
+    ["Prima","CZ","Общи",0,""],
+    ["ČT Sport","CZ","Спорт",0,""],
+
+    ["Jednotka","SK","Общи",0,""],
+    ["Markíza","SK","Общи",0,""],
+    ["JOJ","SK","Общи",0,""],
+    ["Dajto","SK","Филми и сериали",0,""],
+
+    ["HRT 1","HR","Общи",0,""],
+    ["Nova TV","HR","Общи",0,""],
+    ["RTL Televizija","HR","Общи",0,""],
+    ["Arena Sport Hrvatska","HR","Спорт",0,""],
+
+    ["BHT 1","BA","Общи",0,""],
+    ["Face TV","BA","Общи",0,""],
+    ["OBN","BA","Общи",0,""],
+    ["Arena Sport BiH","BA","Спорт",0,""],
+
+    ["TV Klan","AL","Общи",0,""],
+    ["Top Channel","AL","Общи",0,""],
+    ["RTSH 1","AL","Общи",0,""],
+    ["SuperSport Albania","AL","Спорт",0,""],
+
+    ["NPO 1","NL","Общи",0,""],
+    ["RTL 4","NL","Общи",0,""],
+    ["SBS6","NL","Общи",0,""],
+    ["Ziggo Sport","NL","Спорт",0,""],
+
+    ["RTP1","PT","Общи",0,""],
+    ["SIC","PT","Общи",0,""],
+    ["TVI","PT","Общи",0,""],
+    ["Sport TV1","PT","Спорт",0,""],
+    /* проверени в интернет 12.12.2026 — свободни официални потоци, които тръгват тук */
+    ["Agro TV","BG","Общи",0,""],
+    ["Code Fashion TV","BG","Общи",0,""],
+    ["This is Bulgaria","BG","Общи",0,""],
+    ["Тянков Фолк","BG","Музика",0,""],
+    ["Тянков Ориент Фолк","BG","Музика",0,""],
+    ["Hope Channel","BG","Общи",0,""],
+    ["Cine 1","TR","Филми и сериали",0,""],
+    ["A2","TR","Филми и сериали",0,""],
+    ["Show Turk","TR","Филми и сериали",0,""],
+    ["Bi Kanal","TR","Филми и сериали",0,""],
+    ["Beyaz TV","TR","Общи",0,""],
+    ["CNBC-e","TR","Общи",0,""],
+    ["A Haber","TR","Новини",0,""],
+    ["Haber Global","TR","Новини",0,""],
+    ["TGRT Haber","TR","Новини",0,""],
+    ["Halk TV","TR","Новини",0,""],
+    ["Ekotürk","TR","Новини",0,""],
+    ["TRT Haber","TR","Новини",0,""],
+    ["TRT World","TR","Новини",0,""],
+    ["TRT Türk","TR","Общи",0,""],
+    ["TRT Avaz","TR","Общи",0,""],
+    ["TRT Çocuk","TR","Детски",0,""],
+    ["Minika Çocuk","TR","Детски",0,""],
+    ["Minika Go","TR","Детски",0,""],
+    ["TRT Müzik","TR","Музика",0,""],
+    ["PowerTurk","TR","Музика",0,""],
+    ["Power TV","TR","Музика",0,""],
+    ["Number 1 TV","TR","Музика",0,""],
+    ["Number 1 Aşk","TR","Музика",0,""],
+    ["TVR 2","RO","Общи",0,""],
+    ["TVR 3","RO","Общи",0,""],
+    ["TVR International","RO","Общи",0,""],
+    ["TVR Cultural","RO","Общи",0,""],
+    ["TVR Info","RO","Новини",0,""],
+    ["TVR Sport","RO","Спорт",0,""],
+    ["TVR Folclor","RO","Музика",0,""],
+    ["Star International","GR","Общи",0,""],
+    ["Kontra Channel","GR","Общи",0,""],
+    ["Kriti TV","GR","Общи",0,""],
+    ["Euronews Ελληνικά","GR","Новини",0,""],
+    ["GREAT! movies","GB","Филми и сериали",0,""],
+    ["MovieSphere","GB","Филми и сериали",0,""],
+    ["wedotv Movies","GB","Филми и сериали",0,""],
+    ["24 Hour Free Movies","GB","Филми и сериали",0,""],
+    ["Gravitas Movies","GB","Филми и сериали",0,""],
+    ["GB News","GB","Новини",0,""],
+    ["talkSPORT","GB","Спорт",0,""],
+    ["beIN SPORTS XTRA","GB","Спорт",0,""],
+    ["Eurovision Sport","GB","Спорт",0,""],
+    ["Pop","GB","Детски",0,""],
+    ["Baby Shark TV","GB","Детски",0,""],
+    ["HappyKids","GB","Детски",0,""],
+    ["Moonbug Kids","GB","Детски",0,""],
+    ["Allo Ciné","FR","Филми и сериали",0,""],
+    ["Ciné Western","FR","Филми и сериали",0,""],
+    ["Ciné Nanar","FR","Филми и сериали",0,""],
+    ["Euronews Français","FR","Новини",0,""],
+    ["Euronews Italiano","IT","Новини",0,""],
+    ["AMC Thrillers","GB","Филми и сериали",0,""],
+    ["ARTFLIX Movie Classics","NL","Филми и сериали",0,""],
+    ["DW English","DE","Новини",0,""],
+    ["DW Español","ES","Новини",0,""],
+    ["MyTime Movie Network","ES","Филми и сериали",0,""],
+    ["Euronews Magyar","HU","Новини",0,""],
+    ["Euronews Polski","PL","Новини",0,""],
+    ["TVP Polonia","PL","Общи",0,""],
+    ["Al Jazeera English","QA","Новини",0,""],
+    ["NHK World","JP","Новини",0,""]
+  ];
+
+  var PALETTE = [
+    ["#123a7d","#0a1f45"],["#8f1410","#4d0a07"],["#0c5c46","#06382b"],["#5b2a86","#33154f"],
+    ["#9a5a00","#5c3500"],["#0e5a7a","#07374c"],["#7a1030","#470a1d"],["#274156","#14222e"],
+    ["#6d1f6e","#3f1140"],["#14532d","#0a2e18"]
+  ];
+
+  var STREAMS = {
+    "TRT 1": "https://tv-trt1.medya.trt.com.tr/master.m3u8",
+    "Kanal D": "https://demiroren.daioncdn.net/kanald/kanald.m3u8?app=kanald_web&ce=3",
+    "Star TV": "https://dogus.daioncdn.net/startv/startv_720p.m3u8?app=a20ac41e-bdc3-4aa1-934d-26b484480ac9&ce=3&sid=8l4w3lst4co5",
+    "TV8": "https://tv8.daioncdn.net/tv8/tv8.m3u8?app=7ddc255a-ef47-4e81-ab14-c0e5f2949788&ce=3",
+    "TVR 1": "https://tvr-1.lg.mncdn.com/tvr1/smil:tvr1.smil/playlist.m3u8",
+    "Digi24": "https://edge-ar.rcs-rds.ro/digi24ar/index.m3u8",
+    "ANT1": "https://mcdn.antennaplus.gr/live/media0/Ant1/HLS/Ant1.m3u8",
+    "Alpha TV": "https://alphatvlive2.siliconweb.com/alphatvlive/live_abr/playlist.m3u8",
+    "Canale 5": "https://live3-mediaset-it.akamaized.net/Content/hls_h0_clr_vos/live/channel(C5)/index.m3u8",
+    "Italia 1": "https://live3-mediaset-it.akamaized.net/Content/hls_h0_clr_vos/live/channel(i1)/index.m3u8",
+    "La 1": "https://rtvelivestream.rtve.es/rtvesec/la1/la1_main_dvr.m3u8",
+    "La 2": "https://rtvelivestream.rtve.es/rtvesec/la2/la2_main.m3u8",
+    "Arte": "https://artesimulcast.akamaized.net/hls/live/2030993/artelive_de/index.m3u8",
+    "RTP1": "https://streaming-live.rtp.pt/liverepeater/rtp1HD.smil/playlist.m3u8",
+    "SIC": "https://sic.live.impresa.pt/sic.m3u8",
+    "The Voice": "https://bss1.neterra.tv/thevoice/thevoice.m3u8",
+    "Magic TV": "https://bss1.neterra.tv/magictv/magictv.m3u8",
+    "Travel TV": "https://streamer103.neterra.tv/travel/live.m3u8",
+    "TV1": "https://tv1.cloudcdn.bg/temp/livestream.m3u8",
+    "ATV": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_1080p.m3u8",
+    "Show TV": "https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/showtv/showtv_1080p.m3u8",
+    "NOW": "https://uycyyuuzyh.turknet.ercdn.net/nphindgytw/nowtv/nowtv_720p.m3u8",
+    "Antena 1": "https://live77cdn2.antenaplay.ro/live2_aws4_sdi01/live2_aws4_sdi01_5000k.m3u8",
+    "Antena Stars": "https://live77cdn2.antenaplay.ro/live2_aws4_sdi10/live2_aws4_sdi10_5000k.m3u8",
+    "Happy Channel": "https://live77cdn2.antenaplay.ro/live2_aws4_sdi12/live2_aws4_sdi12_5000k.m3u8",
+    "Das Erste": "https://daserste-live.ard-mcdn.de/daserste/live/hls/int/master.m3u8",
+    "A Spor": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8",
+    "Kral Pop": "https://dogus-live.daioncdn.net/kralpoptv/playlist.m3u8",
+    "OPEN TV": "https://liveopen.siliconweb.com/openTvLive/liveopen/playlist.m3u8",
+    "Agro TV": "https://restr2.bgtv.bg/agro/hls/agro.m3u8",
+    "Code Fashion TV": "https://cdn2.invivo.bg/Codefashion_5500/index.m3u8",
+    "This is Bulgaria": "https://streamer103.neterra.tv/thisisbulgaria/live.m3u8",
+    "Тянков Фолк": "https://streamer103.neterra.tv/tiankov-folk/live.m3u8",
+    "Тянков Ориент Фолк": "https://streamer103.neterra.tv/tiankov-orient/live.m3u8",
+    "Hope Channel": "https://hc1.hopetv.bg/live/hopetv_all.smil/playlist.m3u8",
+    "Cine 1": "https://canliyayin.cine1.com.tr/memfs/cbaef080-a742-4644-9e9e-2b9f6a5103c3.m3u8",
+    "A2": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/a2tv/a2tv.m3u8",
+    "Show Turk": "https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/showturk/showturk.m3u8",
+    "Bi Kanal": "https://bikanal-live.ercdn.net/bikanal/bikanal.m3u8",
+    "Beyaz TV": "https://beyaztv-live.daioncdn.net/beyaztv/beyaztv.m3u8",
+    "CNBC-e": "https://hnpsechtsc.turknet.ercdn.net/xpnvudnlsv/cnbc-e/cnbc-e.m3u8",
+    "A Haber": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber.m3u8",
+    "Haber Global": "https://tv.ensonhaber.com/haberglobal/haberglobal.m3u8",
+    "TGRT Haber": "https://canli.tgrthaber.com/tgrt.m3u8",
+    "Halk TV": "https://halktv-live.daioncdn.net/halktv/halktv.m3u8",
+    "Ekotürk": "https://cdn.ekoturk.net/hls/master.m3u8",
+    "TRT Haber": "https://tv-trthaber.medya.trt.com.tr/master.m3u8",
+    "TRT World": "https://tv-trtworld.medya.trt.com.tr/master.m3u8",
+    "TRT Türk": "https://tv-trtturk.medya.trt.com.tr/master.m3u8",
+    "TRT Avaz": "https://tv-trtavaz.medya.trt.com.tr/master.m3u8",
+    "TRT Çocuk": "https://tv-trtcocuk.medya.trt.com.tr/master.m3u8",
+    "Minika Çocuk": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/minikago_cocuk/minikago_cocuk.m3u8",
+    "Minika Go": "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/minikago/minikago.m3u8",
+    "TRT Müzik": "https://tv-trtmuzik.medya.trt.com.tr/master.m3u8",
+    "PowerTurk": "https://livetv.powerapp.com.tr/pturktaptaze/taptaze.smil/playlist.m3u8",
+    "Power TV": "https://livetv.powerapp.com.tr/powerTV/powerhd.smil/playlist.m3u8",
+    "Number 1 TV": "https://b01c02nl.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/broadcast_5c9e17cd59e8b.smil/playlist.m3u8",
+    "Number 1 Aşk": "https://b01c02nl.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/u_stream_5c9e18f9cea15_1/playlist.m3u8",
+    "TVR 2": "https://tvr-2.lg.mncdn.com/tvr2/smil:tvr2.smil/playlist.m3u8",
+    "TVR 3": "https://tvr-3.lg.mncdn.com/tvr3/smil:tvr3.smil/playlist.m3u8",
+    "TVR International": "https://tvr-international.lg.mncdn.com/tvrinternational/smil:tvrinternational.smil/playlist.m3u8",
+    "TVR Cultural": "https://tvr-cultural.lg.mncdn.com/tvrcultural/smil:tvrcultural.smil/playlist.m3u8",
+    "TVR Info": "https://tvr-info.lg.mncdn.com/tvrinfo/smil:tvrinfo.smil/playlist.m3u8",
+    "TVR Sport": "https://tvr-sport.lg.mncdn.com/tvrsport/smil:tvrsport.smil/playlist.m3u8",
+    "TVR Folclor": "https://tvr-folclor.lg.mncdn.com/tvrfolclor/smil:tvrfolclor.smil/playlist.m3u8",
+    "SKAI": "https://skai-live.siliconweb.com/media/cambria4/index.m3u8",
+    "Star International": "https://livestar.siliconweb.com/starvod/star_int/star_int.m3u8",
+    "Kontra Channel": "https://kontralive.siliconweb.com/live/kontratv/playlist.m3u8",
+    "Kriti TV": "https://cretetvlive.siliconweb.com/cretetv/liveabr/playlist.m3u8",
+    "Euronews Ελληνικά": "https://cdn-euronews.akamaized.net/live/eds/euronews-el/25068/index.m3u8",
+    "GREAT! movies": "https://amg01753-narrativeuk-amg01753c3-lg-gb-1833.playouts.now.amagi.tv/playlist/amg01753-narrativeuk-greatmovies-lggb/playlist.m3u8",
+    "MovieSphere": "https://moviesphereuk-samsunguk.amagi.tv/playlist.m3u8",
+    "wedotv Movies": "https://videosolu-w4freemovies-samsunguk-jpmp3.amagi.tv/playlist/videosolu-w4freemovies-samsunguk/playlist.m3u8",
+    "24 Hour Free Movies": "https://d1j2u714xk898n.cloudfront.net/scheduler/scheduleMaster/145.m3u8",
+    "Gravitas Movies": "https://d6dg3ebeih71x.cloudfront.net/Gravitas_Movies.m3u8",
+    "GB News": "https://amg01076-lightningintern-gbnewsau-samsungau-et7fz.amagi.tv/playlist/amg01076-lightningintern-gbnewsau-samsungau/playlist.m3u8",
+    "talkSPORT": "https://af7a8b4e.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctZ2JfdGFsa1NQT1JUX0hMUw/playlist.m3u8",
+    "beIN SPORTS XTRA": "https://bein-xtra-bein.amagi.tv/playlist.m3u8",
+    "Eurovision Sport": "https://amg26268-amg26268c34-amgplt0018.playout.now3.amagi.tv/ts-us-e2-n1/playlist/amg26268-amg26268c34-amgplt0018/playlist.m3u8",
+    "Pop": "https://amg01753-narrativeentert-popkids-lggb-xyy5k.amagi.tv/ts-eu-w1-n2/playlist/amg01753-narrativeentert-popkids-lggb/playlist.m3u8",
+    "Baby Shark TV": "https://newidco-babysharktv-1-us.roku.wurl.tv/playlist.m3u8",
+    "HappyKids": "https://dil9xdvretp0f.cloudfront.net/index.m3u8",
+    "Moonbug Kids": "https://moonbug-rokuus.amagi.tv/playlist.m3u8",
+    "Allo Ciné": "https://d1yl6bf4hrzbr0.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-5km3zs4zs9sp0/allo.m3u8",
+    "Ciné Western": "https://amg00711-zylo-amg00711c8-rakuten-uk-2686.playouts.now.amagi.tv/playlist/amg00711-zylofast-cinewestern-rakutenuk/playlist.m3u8",
+    "Ciné Nanar": "https://zylo-cinenanar-rakuten.amagi.tv/playlist.m3u8",
+    "Euronews Français": "https://2f6c5bf4.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9FdXJvbmV3c0ZyYW5jYWlzX0hMUw/playlist.m3u8",
+    "Euronews Italiano": "https://acb6ca89.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9FdXJvbmV3c0l0YWxpYW5vX0hMUw/playlist.m3u8",
+    "AMC Thrillers": "https://amc-rushbyamc-1-us.vizio.wurl.tv/playlist.m3u8",
+    "ARTFLIX Movie Classics": "https://amogonetworx-artflix-1-nl.samsung.wurl.tv/playlist.m3u8",
+    "DW English": "https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8",
+    "DW Español": "https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/master.m3u8",
+    "MyTime Movie Network": "https://appletree-mytimespain-rakuten.amagi.tv/playlist.m3u8",
+    "Euronews Magyar": "https://cdn-euronews.akamaized.net/live/eds/euronews-hu/25075/index.m3u8",
+    "Euronews Polski": "https://cdn-euronews.akamaized.net/live/eds/euronews-pl/26382/index.m3u8",
+    "TVP Polonia": "https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/tvp_polonia/live.livx/playlist.m3u8",
+    "Al Jazeera English": "https://live-hls-apps-aje-fa.getaj.net/AJE/index.m3u8",
+    "NHK World": "https://media-tyo.hls.nhkworld.jp/hls/wp/live/master.m3u8"
+  };
+
+  /* канали, проверени в интернет на 12.12.2026 — официални свободни потоци, които тръгват тук */
+  var OPENING = ["TV1","The Voice","Magic TV","Travel TV","Agro TV","Code Fashion TV",
+    "This is Bulgaria","Тянков Фолк","Тянков Ориент Фолк","Hope Channel",
+    "ATV","Show TV","NOW","Cine 1","A2","Show Turk","Bi Kanal","Beyaz TV","CNBC-e",
+    "A Spor","A Haber","Haber Global","TGRT Haber","Halk TV","Ekotürk",
+    "TRT Haber","TRT World","TRT Türk","TRT Avaz","TRT Çocuk","Minika Çocuk","Minika Go",
+    "TRT Müzik","Number 1 TV","Number 1 Aşk",
+    "TVR 1","TVR 2","TVR 3","TVR International","TVR Cultural","TVR Info","TVR Sport","TVR Folclor",
+    "Alpha TV","OPEN TV","SKAI","Star International","Kontra Channel","Kriti TV","Euronews Ελληνικά",
+    "GREAT! movies","MovieSphere","wedotv Movies","24 Hour Free Movies","Gravitas Movies",
+    "AMC Thrillers","Allo Ciné","Ciné Western","Ciné Nanar","ARTFLIX Movie Classics","MyTime Movie Network",
+    "Pop","Baby Shark TV","HappyKids","Moonbug Kids",
+    "talkSPORT","beIN SPORTS XTRA","Eurovision Sport",
+    "Das Erste","DW English","DW Español","GB News","Euronews Français","Euronews Italiano",
+    "Euronews Magyar","Euronews Polski","TVP Polonia","Al Jazeera English","NHK World"];
+
+  var channels = RAW.map(function(r,i){
+    return { id:i, num:i+1, name:r[0], country:r[1], cat:r[2], free:!!r[3], link:r[4],
+             colors:PALETTE[i % PALETTE.length], stream:STREAMS[r[0]] || "",
+             opening:OPENING.indexOf(r[0]) !== -1 };
+  });
+  var openingChannels = OPENING.map(function(name){
+    var found = null;
+    channels.forEach(function(c){ if(c.name === name) found = c; });
+    return found;
+  }).filter(Boolean);
+
+  /* филми и сериали, които се отварят тук — най-отгоре на страницата */
+  var FILM_ORDER = ["Cine 1","ATV","Show TV","NOW","A2","Show Turk","Bi Kanal","Alpha TV",
+    "GREAT! movies","MovieSphere","wedotv Movies","24 Hour Free Movies","Gravitas Movies",
+    "AMC Thrillers","Allo Ciné","Ciné Western","Ciné Nanar","ARTFLIX Movie Classics","MyTime Movie Network"];
+  var filmsChannels = FILM_ORDER.map(function(name){
+    var found = null;
+    channels.forEach(function(c){ if(c.name === name && c.opening) found = c; });
+    return found;
+  }).filter(Boolean);
+
+  var state = { access:"all", country:"all", cat:"all", query:"", selected:openingChannels[0].id, favs:{} };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var grid = $("grid"), empty = $("empty"), resultCount = $("result-count");
+
+  function monogram(name){
+    var clean = name.replace(/[^A-Za-zА-Яа-я0-9 ]/g," ").trim().split(/\s+/);
+    if(clean.length === 1) return clean[0].slice(0,4).toUpperCase();
+    return clean.map(function(w){ return w[0]; }).join("").slice(0,3).toUpperCase();
+  }
+  function esc(s){
+    return s.replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  /* stats */
+  $("stat-free").textContent = openingChannels.length;
+  $("stat-all").textContent = channels.length;
+  $("stat-countries").textContent = Object.keys(COUNTRIES).length;
+
+  /* filter chips */
+  function buildChips(container, items){
+    container.innerHTML = "";
+    items.forEach(function(item){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.dataset.value = item.value;
+      b.setAttribute("aria-pressed", item.value === "all" ? "true" : "false");
+      b.innerHTML = esc(item.label) + (item.code ? ' <span class="code">'+esc(item.code)+"</span>" : "");
+      container.appendChild(b);
+    });
+  }
+  function pressOnly(container, value){
+    Array.prototype.forEach.call(container.children, function(b){
+      b.setAttribute("aria-pressed", b.dataset.value === value ? "true" : "false");
+    });
+  }
+  function buildFilterChips(){
+    buildChips($("country-chips"), [{value:"all",label:t("all_countries")}].concat(
+      Object.keys(COUNTRIES).map(function(code){
+        return {value:code, label:countryName(code), code:code};
+      })
+    ));
+    buildChips($("cat-chips"), [{value:"all",label:t("all_cats")}].concat(
+      CATS.map(function(c){ return {value:c,label:catName(c)}; })
+    ));
+    pressOnly($("country-chips"), state.country);
+    pressOnly($("cat-chips"), state.cat);
+  }
+  buildFilterChips();
+
+  $("country-chips").addEventListener("click", function(e){
+    var b = e.target.closest(".chip"); if(!b) return;
+    state.country = b.dataset.value;
+    pressOnly(this, state.country);
+    render();
+  });
+  $("cat-chips").addEventListener("click", function(e){
+    var b = e.target.closest(".chip"); if(!b) return;
+    state.cat = b.dataset.value;
+    pressOnly(this, state.cat);
+    render();
+  });
+  document.querySelector(".seg").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-access]"); if(!b) return;
+    state.access = b.dataset.access;
+    Array.prototype.forEach.call(this.querySelectorAll("button"), function(x){
+      x.setAttribute("aria-pressed", x === b ? "true" : "false");
+    });
+    render();
+  });
+  $("search").addEventListener("input", function(){
+    state.query = this.value.trim().toLowerCase();
+    render();
+  });
+  $("reset-filters").addEventListener("click", function(){
+    state.access = "all"; state.country = "all"; state.cat = "all"; state.query = "";
+    $("search").value = "";
+    pressOnly($("country-chips"), "all");
+    pressOnly($("cat-chips"), "all");
+    Array.prototype.forEach.call(document.querySelectorAll(".seg button"), function(x){
+      x.setAttribute("aria-pressed", x.dataset.access === "all" ? "true" : "false");
+    });
+    render();
+  });
+  $("free-cta").addEventListener("click", function(){
+    state.access = "opening";
+    Array.prototype.forEach.call(document.querySelectorAll(".seg button"), function(x){
+      x.setAttribute("aria-pressed", x.dataset.access === "opening" ? "true" : "false");
+    });
+    render();
+  });
+
+  function visible(){
+    return channels.filter(function(c){
+      if(state.access === "opening" && !c.opening) return false;
+      if(state.access === "free" && !c.free) return false;
+      if(state.access === "premium" && c.free) return false;
+      if(state.access === "fav" && !state.favs[c.id]) return false;
+      if(state.country !== "all" && c.country !== state.country) return false;
+      if(state.cat !== "all" && c.cat !== state.cat) return false;
+      if(state.query){
+        var hay = (c.name + " " + COUNTRIES[c.country] + " " + countryName(c.country) + " " + c.cat + " " + catName(c.cat)).toLowerCase();
+        if(hay.indexOf(state.query) === -1) return false;
+      }
+      return true;
+    }).sort(function(a,b){
+      var ra = a.opening ? 0 : (a.stream ? 1 : (a.link ? 2 : 3));
+      var rb = b.opening ? 0 : (b.stream ? 1 : (b.link ? 2 : 3));
+      if(ra !== rb) return ra - rb;
+      if(a.opening && b.opening) return OPENING.indexOf(a.name) - OPENING.indexOf(b.name);
+      return a.id - b.id;
+    });
+  }
+
+  var heart = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.7-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.3 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg>';
+
+  function render(){
+    var list = visible();
+    resultCount.textContent = list.length === 1
+      ? t("result_one")
+      : t("result_many", {n:list.length});
+    empty.hidden = list.length > 0;
+    grid.innerHTML = list.map(function(c){
+      var fav = !!state.favs[c.id];
+      return '<article data-card="'+c.id+'" class="card' + (c.id === state.selected ? " selected" : "") + '">' +
+        '<div class="card-art" style="background:linear-gradient(135deg,'+c.colors[0]+','+c.colors[1]+')">' +
+          '<span class="num">'+c.num+'</span>' +
+          '<span class="mono" aria-hidden="true">'+esc(monogram(c.name))+'</span>' +
+          '<button type="button" class="fav" data-fav="'+c.id+'" aria-pressed="'+fav+'" aria-label="'+(fav?t("fav_remove"):t("fav_add"))+esc(c.name)+'">'+heart+'</button>' +
+        '</div>' +
+        '<div class="card-body">' +
+          '<h3>'+esc(c.name)+'</h3>' +
+          '<p class="card-meta">'+esc(countryName(c.country))+' · '+esc(catName(c.cat))+'</p>' +
+          '<span class="badge '+(c.opening||c.free?"free":"premium")+'">'+(c.opening?t("badge_opening"):(c.free?t("badge_free"):t("badge_test")))+'</span>' +
+          '<button type="button" class="btn btn-red" data-open="'+c.id+'" style="margin-top:.7rem;min-height:2.7rem;padding:.5rem .8rem;font-size:.95rem">'+t("watch")+'</button>' +
+        '</div>' +
+      '</article>';
+    }).join("");
+  }
+
+  grid.addEventListener("click", function(e){
+    var favBtn = e.target.closest("[data-fav]");
+    if(favBtn){
+      var id = +favBtn.dataset.fav;
+      if(state.favs[id]) delete state.favs[id]; else state.favs[id] = true;
+      render();
+      return;
+    }
+    var openBtn = e.target.closest("[data-open]");
+    if(openBtn){ openChannel(channels[+openBtn.dataset.open]); return; }
+    var card = e.target.closest("[data-card]");
+    if(card) openChannel(channels[+card.dataset.card]);
+  });
+
+  function geoNote(c){
+    return ["NOVA","bTV","БНТ 1","БНТ 2"].indexOf(c.name) !== -1 ? t("geo_text",{name:c.name}) : "";
+  }
+
+  /* hero screen */
+  function select(c){
+    state.selected = c.id;
+    $("screen-art").style.background =
+      "linear-gradient(135deg,"+c.colors[0]+","+c.colors[1]+")";
+    $("screen-mono").textContent = monogram(c.name);
+    $("screen-name").textContent = c.name;
+    $("screen-meta").textContent = countryName(c.country) + " · " + catName(c.cat) +
+      " · " + (c.opening ? t("meta_opening") : (c.free ? t("meta_free") : t("meta_test")));
+    $("screen-num").textContent = c.num;
+    var badge = $("screen-badge");
+    badge.className = "live-badge" + (c.opening || c.free ? "" : " premium");
+    badge.innerHTML = '<span class="dot" aria-hidden="true"></span>' +
+      (c.opening ? t("badge_opening").replace("▶ ","") : (c.free ? t("badge_free") : t("badge_test")));
+    stopPlayer();
+    var note = $("screen-note");
+    var msg = geoNote(c);
+    if(!c.stream && !msg){
+      msg = c.link ? t("official_text",{name:c.name}) : t("test_text",{name:c.name});
+    }
+    note.textContent = msg;
+    note.hidden = !msg;
+    var action = $("screen-action");
+    if(c.stream){
+      action.innerHTML = '<button type="button" class="btn btn-red" id="screen-watch">'+t("watch_live")+'</button>';
+      $("screen-watch").addEventListener("click", function(){ playChannel(c); });
+    } else if(c.link){
+      action.innerHTML = '<a class="btn btn-red" href="'+esc(c.link)+'" target="_blank" rel="noopener">'+(c.name==="NOVA" ? t("nova_btn") : t("official_btn"))+'</a>';
+    } else {
+      action.innerHTML = "";
+    }
+    render();
+  }
+
+  function step(dir){
+    var wasPlaying = $("screen").classList.contains("playing");
+    var idx = -1;
+    openingChannels.forEach(function(c,i){ if(c.id === state.selected) idx = i; });
+    if(idx === -1) idx = dir > 0 ? -1 : 0;
+    var next = (idx + dir + openingChannels.length) % openingChannels.length;
+    var c = openingChannels[next];
+    select(c);
+    if(wasPlaying && c.stream) playChannel(c);
+  }
+  function stepInPlayer(dir){
+    var idx = -1;
+    openingChannels.forEach(function(c,i){ if(c.id === state.selected) idx = i; });
+    if(idx === -1) idx = dir > 0 ? -1 : 0;
+    var next = (idx + dir + openingChannels.length) % openingChannels.length;
+    showInPlayer(openingChannels[next]);
+  }
+  $("ch-prev").addEventListener("click", function(){ step(-1); });
+  $("ch-next").addEventListener("click", function(){ step(1); });
+  $("screen-arrow-prev").addEventListener("click", function(){ step(-1); });
+  $("screen-arrow-next").addEventListener("click", function(){ step(1); });
+  $("screen").addEventListener("keydown", function(e){
+    if(e.key === "ArrowUp"){ e.preventDefault(); step(1); }
+    if(e.key === "ArrowDown"){ e.preventDefault(); step(-1); }
+    if(e.key === "ArrowRight"){ e.preventDefault(); changeVolume(0.1); }
+    if(e.key === "ArrowLeft"){ e.preventDefault(); changeVolume(-0.1); }
+  });
+
+  /* modal */
+  var backdrop = $("modal-backdrop"), lastFocus = null;
+  function openModal(title, bodyHtml){
+    lastFocus = document.activeElement;
+    $("modal-title").textContent = title;
+    $("modal-body").innerHTML = bodyHtml;
+    backdrop.classList.add("open");
+    $("modal-ok").focus();
+  }
+  function closeModal(){
+    backdrop.classList.remove("open");
+    if(lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  $("modal-close").addEventListener("click", closeModal);
+  $("modal-ok").addEventListener("click", closeModal);
+  backdrop.addEventListener("click", function(e){ if(e.target === backdrop) closeModal(); });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && backdrop.classList.contains("open")) closeModal();
+  });
+
+  function openSubscribe(c){
+    openModal(t("sub_title"), t("sub_body",{opening:openingChannels.length}));
+  }
+  $("subscribe-btn").addEventListener("click", function(){ openSubscribe(null); });
+
+  var hls = null;
+  var volumeLevel = 1, ccOn = false, toastTimer = null;
+  function toast(msg){
+    var el = $("toast");
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.hidden = true; }, 2600);
+  }
+  function applyVolume(){
+    [$("player"), $("modal-player")].forEach(function(v){
+      v.volume = volumeLevel;
+      if(volumeLevel > 0 && v.dataset.autoMuted !== "1") v.muted = false;
+    });
+    $("vol-indicator").textContent = Math.round(volumeLevel * 100) + "%";
+  }
+  /* звукът се включва сам: първо опитваме веднага щом картината тръгне,
+     а ако браузърът спре видеото, го пускаме пак и включваме звука при
+     първото докосване или натискане навсякъде — без отделен бутон. */
+  function tryAutoSound(v){
+    if(volumeLevel === 0 || !v.muted || v.dataset.autoSoundTried === "1") return;
+    v.dataset.autoSoundTried = "1";
+    v.muted = false;
+    v.volume = volumeLevel;
+    delete v.dataset.autoMuted;
+    setTimeout(function(){
+      var active = v === $("modal-player")
+        ? playerBackdrop.classList.contains("open")
+        : $("screen").classList.contains("playing");
+      if(v.paused && v.currentSrc && active){
+        v.muted = true;
+        v.dataset.autoMuted = "1";
+        var p = v.play(); if(p && p.catch) p.catch(function(){});
+      }
+    }, 400);
+  }
+  function autoUnmute(){
+    if(volumeLevel === 0) return;
+    [$("player"), $("modal-player")].forEach(function(v){
+      if(v.dataset.autoMuted === "1" && v.currentSrc){
+        delete v.dataset.autoMuted;
+        v.muted = false;
+        v.volume = volumeLevel;
+        if(v.paused){ var p = v.play(); if(p && p.catch) p.catch(function(){}); }
+      }
+    });
+  }
+  document.addEventListener("pointerdown", autoUnmute, true);
+  document.addEventListener("keydown", autoUnmute, true);
+  function changeVolume(delta){
+    volumeLevel = Math.min(1, Math.max(0, Math.round((volumeLevel + delta) * 10) / 10));
+    if(volumeLevel > 0){
+      [$("player"), $("modal-player")].forEach(function(v){ delete v.dataset.autoMuted; });
+    }
+    applyVolume();
+    autoUnmute();
+    toast(t("vol_label") + ": " + Math.round(volumeLevel * 100) + "%");
+  }
+  function applyCc(v){
+    try{
+      if(v.textTracks){
+        for(var i = 0; i < v.textTracks.length; i++){
+          v.textTracks[i].mode = ccOn ? "showing" : "disabled";
+        }
+      }
+    }catch(e){}
+    try{
+      if(hls && hls.subtitleTracks && hls.subtitleTracks.length){
+        hls.subtitleTrack = ccOn ? 0 : -1;
+      }
+    }catch(e){}
+  }
+  function ccAvailable(v){
+    if(v.textTracks && v.textTracks.length) return true;
+    if(hls && hls.subtitleTracks && hls.subtitleTracks.length) return true;
+    return false;
+  }
+  function setCc(on, announce){
+    ccOn = on;
+    $("cc-btn").setAttribute("aria-pressed", on ? "true" : "false");
+    $("player-cc").setAttribute("aria-pressed", on ? "true" : "false");
+    applyCc($("player"));
+    applyCc($("modal-player"));
+    if(announce) toast(on ? t("cc_on") : t("cc_off"));
+  }
+  function stopVideo(v){
+    if(v._watch){ clearInterval(v._watch); v._watch = null; }
+    if(hls){ hls.destroy(); hls = null; }
+    v.pause();
+    v.removeAttribute("src");
+    v.load();
+  }
+  function stopPlayer(){
+    stopVideo($("player"));
+    $("screen").classList.remove("playing");
+  }
+  /* пуска поток в даден <video> със звук, сам; onFail при фатална грешка */
+  function playInto(v, c, onFail){
+    stopVideo(v);
+    watchStall(v);
+    delete v.dataset.autoMuted;
+    delete v.dataset.autoSoundTried;
+    var retried = false, playPending = false;
+    function attemptPlay(){
+      if(playPending || !v.paused) return;
+      v.volume = volumeLevel;
+      v.muted = volumeLevel === 0;
+      applyCc(v);
+      playPending = true;
+      var pr = v.play();
+      if(pr && pr.then){
+        pr.then(function(){ playPending = false; }, function(err){
+          playPending = false;
+          if(err && err.name === "NotAllowedError" && volumeLevel > 0){
+            /* браузърът иска натискане за звук: картината тръгва,
+               а звукът се включва сам при първото докосване навсякъде */
+            v.muted = true;
+            v.dataset.autoMuted = "1";
+            var p2 = v.play();
+            if(p2 && p2.catch) p2.catch(function(){});
+          }
+        });
+      } else {
+        playPending = false;
+      }
+    }
+    if(v.canPlayType("application/vnd.apple.mpegurl")){
+      v.src = c.stream;
+      attemptPlay();
+      v.addEventListener("loadedmetadata", attemptPlay, { once:true });
+    } else if(window.Hls && Hls.isSupported()){
+      hls = new Hls({capLevelToPlayerSize:false,maxBufferLength:15,maxMaxBufferLength:30,backBufferLength:10,maxBufferSize:20000000});
+      hls.loadSource(c.stream);
+      hls.attachMedia(v);
+      /* play() още сега, в самото натискане — така звукът тръгва сам */
+      attemptPlay();
+      hls.on(Hls.Events.MANIFEST_PARSED, function(){ applyCc(v); attemptPlay(); });
+      hls.on(Hls.Events.ERROR, function(ev, data){
+        if(!data.fatal) return;
+        if(data.type === Hls.ErrorTypes.NETWORK_ERROR && !retried){
+          retried = true;
+          hls.startLoad();
+          return;
+        }
+        onFail();
+      });
+    } else {
+      v.src = c.stream;
+      v.addEventListener("error", onFail, { once:true });
+      attemptPlay();
+      v.addEventListener("loadedmetadata", attemptPlay, { once:true });
+    }
+  }
+  /* ако картината замръзне (забие), сами я събуждаме вместо да чака потребителят */
+  function watchStall(v){
+    if(v._watch) clearInterval(v._watch);
+    var lastT = -1, stuck = 0;
+    v._watch = setInterval(function(){
+      if(!v.currentSrc || v.paused || v.ended){ stuck = 0; lastT = v.currentTime; return; }
+      if(Math.abs(v.currentTime - lastT) < 0.05){
+        stuck++;
+        if(stuck >= 2){
+          stuck = 0;
+          try{ if(hls){ hls.startLoad(-1); } }catch(e){}
+          var pr = v.play(); if(pr && pr.catch) pr.catch(function(){});
+        }
+      } else { stuck = 0; }
+      lastT = v.currentTime;
+    }, 5000);
+  }
+  function playChannel(c){
+    if(!c.stream) return;
+    var note = $("screen-note");
+    $("screen").classList.add("playing");
+    $("player").onplaying = function(){ applyVolume(); tryAutoSound(this); applyCc(this); };
+    playInto($("player"), c, function(){
+      stopPlayer();
+      note.textContent = t("fail",{name:c.name});
+      note.hidden = false;
+    });
+  }
+
+  /* плейър прозорец: каналът се отваря пред потребителя, без скрол нагоре */
+  var playerBackdrop = $("player-backdrop"), playerReturnFocus = null;
+  function showInPlayer(c){
+    select(c);
+    $("player-title").textContent = c.num + ". " + c.name;
+    $("player-meta").textContent = countryName(c.country) + " · " + catName(c.cat) +
+      " · " + (c.opening ? t("meta_opening") : (c.free ? t("meta_free") : t("meta_test")));
+    var v = $("modal-player"), emptyBox = $("player-empty"), note = $("player-note");
+    var geo = geoNote(c);
+    note.textContent = geo;
+    note.hidden = !geo;
+    if(c.stream){
+      $("player-frame").style.background = "#000";
+      v.hidden = false;
+      emptyBox.hidden = false;
+      $("player-mono").textContent = monogram(c.name);
+      $("player-empty-text").textContent = t("loading",{name:c.name});
+      $("player-empty-action").innerHTML = "";
+      v.onplaying = function(){
+        emptyBox.hidden = true;
+        applyVolume(); tryAutoSound(v); applyCc(v);
+        if(ccOn && !ccAvailable(v)) toast(t("cc_none"));
+      };
+      playInto(v, c, function(){
+        stopVideo(v);
+        v.hidden = true;
+        emptyBox.hidden = false;
+        $("player-mono").textContent = monogram(c.name);
+        $("player-empty-text").textContent = t("fail",{name:c.name});
+        $("player-empty-action").innerHTML = c.link
+          ? '<a class="btn btn-red" href="'+esc(c.link)+'" target="_blank" rel="noopener">'+t("official_btn")+'</a>' : "";
+      });
+    } else {
+      stopVideo(v);
+      v.hidden = true;
+      emptyBox.hidden = false;
+      $("player-frame").style.background =
+        "linear-gradient(135deg,"+c.colors[0]+","+c.colors[1]+")";
+      $("player-mono").textContent = monogram(c.name);
+      $("player-empty-text").textContent = c.link
+        ? t("official_text",{name:c.name})
+        : t("test_text",{name:c.name});
+      $("player-empty-action").innerHTML = c.link
+        ? '<a class="btn btn-red" href="'+esc(c.link)+'" target="_blank" rel="noopener">'+(c.name==="NOVA" ? t("nova_btn") : t("official_btn"))+'</a>' : "";
+    }
+  }
+  function openChannel(c){
+    playerReturnFocus = document.activeElement;
+    playerBackdrop.classList.add("open");
+    document.body.style.overflow = "hidden";
+    showInPlayer(c);
+    $("player-close").focus();
+  }
+  function closePlayer(){
+    exitBigScreen();
+    playerBackdrop.classList.remove("open");
+    document.body.style.overflow = "";
+    stopVideo($("modal-player"));
+    if(playerReturnFocus && playerReturnFocus.focus) playerReturnFocus.focus();
+  }
+  $("player-close").addEventListener("click", closePlayer);
+  playerBackdrop.addEventListener("click", function(e){ if(e.target === playerBackdrop) closePlayer(); });
+  document.addEventListener("keydown", function(e){
+    if(!playerBackdrop.classList.contains("open")) return;
+    if(e.key === "Escape"){ if(bigScreenActive()){ exitBigScreen(); } else closePlayer(); }
+    if(e.key === "ArrowUp"){ e.preventDefault(); stepInPlayer(1); }
+    if(e.key === "ArrowDown"){ e.preventDefault(); stepInPlayer(-1); }
+    if(e.key === "ArrowRight"){ e.preventDefault(); changeVolume(0.1); }
+    if(e.key === "ArrowLeft"){ e.preventDefault(); changeVolume(-0.1); }
+  });
+  $("player-prev").addEventListener("click", function(){ stepInPlayer(-1); });
+  $("player-next").addEventListener("click", function(){ stepInPlayer(1); });
+  $("player-arrow-prev").addEventListener("click", function(){ stepInPlayer(-1); });
+  $("player-arrow-next").addEventListener("click", function(){ stepInPlayer(1); });
+
+  /* ===== голям екран =====
+     Вграденият бутон на плеъра забива в рамката на сайта и на някои
+     телевизори, затова имаме свой: първо истински цял екран на рамката
+     (стрелките остават), а ако браузърът го блокира или не отговори —
+     резервен режим на целия прозорец, който работи винаги. */
+  var bigFrame = null, bigToken = 0;
+  function nativeFsEl(){
+    return document.fullscreenElement || document.webkitFullscreenElement ||
+           document.mozFullScreenElement || document.msFullscreenElement || null;
+  }
+  function bigScreenActive(){
+    return !!nativeFsEl() || !!document.querySelector(".big-screen");
+  }
+  function syncFsButtons(){
+    var on = bigScreenActive();
+    ["screen-fs","player-fs"].forEach(function(id){
+      var b = $(id); if(!b) return;
+      b.textContent = on ? "✕" : "⛶";
+      b.setAttribute("aria-label", on ? t("fs_exit") : t("fs_label"));
+    });
+    var nav = $("player-fs-nav");
+    if(nav) nav.textContent = on ? t("fs_exit") : t("fs_btn");
+    var remote = $("screen-fs-remote");
+    if(remote){ remote.textContent = on ? "✕" : "⛶"; remote.setAttribute("aria-label", on ? t("fs_exit") : t("fs_label")); }
+  }
+  function enterTheatre(frame){
+    frame.classList.add("big-screen");
+    document.body.classList.add("big-screen-open");
+    bigFrame = frame;
+    syncFsButtons();
+  }
+  function exitBigScreen(){
+    bigToken++;
+    Array.prototype.forEach.call(document.querySelectorAll(".big-screen"), function(el){
+      el.classList.remove("big-screen");
+    });
+    document.body.classList.remove("big-screen-open");
+    bigFrame = null;
+    if(nativeFsEl()){
+      var exit = document.exitFullscreen || document.webkitExitFullscreen ||
+                 document.mozCancelFullScreen || document.msExitFullscreen;
+      if(exit){ try{ var p = exit.call(document); if(p && p.catch) p.catch(function(){}); }catch(e){} }
+    }
+    syncFsButtons();
+  }
+  var lastToggleAt = 0;
+  function toggleBigScreen(frame, video){
+    /* Само голям екран на целия прозорец, без истински цял екран:
+       истинският забива в рамката на приложението и на телефона
+       (картината замръзва, бутоните изчезват). Този тръгва веднага,
+       стрелките и X остават, а настрани телефонът го пълни целия. */
+    var now = Date.now();
+    if(now - lastToggleAt < 450) return; /* двойно натискане да не го включва и изключва */
+    lastToggleAt = now;
+    if(bigScreenActive()){ exitBigScreen(); return; }
+    enterTheatre(frame);
+    /* ако видеото е спряло при преоразмеряването, го събуждаме */
+    if(video && video.currentSrc && video.paused){
+      var pr = video.play(); if(pr && pr.catch) pr.catch(function(){});
+    }
+  }
+  ["fullscreenchange","webkitfullscreenchange","mozfullscreenchange","MSFullscreenChange"].forEach(function(ev){
+    document.addEventListener(ev, function(){
+      var el = nativeFsEl();
+      if(el){ el.classList.remove("big-screen"); document.body.classList.remove("big-screen-open"); }
+      else if(!document.querySelector(".big-screen")){ bigToken++; bigFrame = null; }
+      syncFsButtons();
+    });
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && document.querySelector(".big-screen") &&
+       !playerBackdrop.classList.contains("open")) exitBigScreen();
+    if((e.key === "f" || e.key === "F") && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){
+      if(playerBackdrop.classList.contains("open")) toggleBigScreen($("player-frame"), $("modal-player"));
+      else if($("screen").classList.contains("playing")) toggleBigScreen($("screen"), $("player"));
+    }
+  });
+  $("player-fs").addEventListener("click", function(){ toggleBigScreen($("player-frame"), $("modal-player")); });
+  $("player-fs-nav").addEventListener("click", function(){ toggleBigScreen($("player-frame"), $("modal-player")); });
+  $("screen-fs").addEventListener("click", function(){ toggleBigScreen($("screen"), $("player")); });
+  $("screen-fs-remote").addEventListener("click", function(){ toggleBigScreen($("screen"), $("player")); });
+  /* без двойно докосване за голям екран — на телефона то приближаваше и изглеждаше забило; само червеният бутон ⛶ */
+
+  /* най-отгоре: филми и сериали, които вървят сега */
+  function buildFilms(){
+    $("films-grid").innerHTML = filmsChannels.slice(0,12).map(function(c){
+      return '<article class="quick-card">' +
+        '<span class="qname">'+esc(c.name)+'</span>' +
+        '<p class="qnote">'+esc(countryName(c.country))+' · '+esc(catName(c.cat))+'</p>' +
+        '<button type="button" class="btn btn-red" data-film="'+c.id+'">'+t("watch")+'</button>' +
+      '</article>';
+    }).join("");
+  }
+  buildFilms();
+  $("films-grid").addEventListener("click", function(e){
+    var btn = e.target.closest("[data-film]");
+    if(btn) openChannel(channels[+btn.getAttribute("data-film")]);
+  });
+
+  /* след тях: първите работещи канали; всички — с бутона под тях */
+  function buildQuick(){
+    $("quick-grid").innerHTML = openingChannels.slice(0,12).map(function(c){
+      return '<article class="quick-card">' +
+        '<span class="qname">'+esc(c.name)+'</span>' +
+        '<p class="qnote">'+esc(countryName(c.country))+' · '+esc(catName(c.cat))+'</p>' +
+        '<button type="button" class="btn btn-red" data-quick="'+c.id+'">'+t("watch")+'</button>' +
+      '</article>';
+    }).join("");
+  }
+  buildQuick();
+  $("quick-grid").addEventListener("click", function(e){
+    var btn = e.target.closest("[data-quick]");
+    if(btn) openChannel(channels[+btn.getAttribute("data-quick")]);
+  });
+  function setAccess(v){
+    state.access = v;
+    Array.prototype.forEach.call(document.querySelectorAll(".seg button"), function(x){
+      x.setAttribute("aria-pressed", x.dataset.access === v ? "true" : "false");
+    });
+  }
+  $("working-all").addEventListener("click", function(){
+    state.country = "all"; state.cat = "all"; state.query = "";
+    $("search").value = "";
+    pressOnly($("country-chips"), "all");
+    pressOnly($("cat-chips"), "all");
+    setAccess("opening");
+    render();
+    document.getElementById("kanali").scrollIntoView({behavior:"smooth"});
+  });
+  $("films-all").addEventListener("click", function(){
+    state.country = "all"; state.cat = "Филми и сериали"; state.query = "";
+    $("search").value = "";
+    pressOnly($("country-chips"), "all");
+    pressOnly($("cat-chips"), "Филми и сериали");
+    setAccess("opening");
+    render();
+    document.getElementById("kanali").scrollIntoView({behavior:"smooth"});
+  });
+  $("bg-all").addEventListener("click", function(){
+    state.country = "BG"; state.access = "all"; state.cat = "all"; state.query = "";
+    $("search").value = "";
+    pressOnly($("country-chips"), "BG");
+    pressOnly($("cat-chips"), "all");
+    Array.prototype.forEach.call(document.querySelectorAll(".seg button"), function(x){
+      x.setAttribute("aria-pressed", x.dataset.access === "all" ? "true" : "false");
+    });
+    render();
+    document.getElementById("kanali").scrollIntoView({behavior:"smooth"});
+  });
+
+  /* език, достъпност, звук */
+  function applyLang(lang, initial){
+    LANG = STR[lang] ? lang : "bg";
+    document.documentElement.lang = LANG;
+    var vars = {opening:openingChannels.length, total:channels.length, countries:Object.keys(COUNTRIES).length, films:filmsChannels.length};
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function(el){
+      el.textContent = t(el.getAttribute("data-i18n"), vars);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-html]"), function(el){
+      el.innerHTML = t(el.getAttribute("data-i18n-html"), vars);
+    });
+    $("search").placeholder = t("search_ph");
+    $("player-cc").textContent = t("cc_btn");
+    syncFsButtons();
+    buildFilterChips();
+    buildFilms();
+    buildQuick();
+    render();
+    if(!initial && !$("screen").classList.contains("playing") && !playerBackdrop.classList.contains("open")){
+      select(channels[state.selected]);
+    }
+  }
+  $("lang-select").addEventListener("change", function(){ applyLang(this.value); });
+  $("text-size-btn").addEventListener("click", function(){
+    var on = document.body.classList.toggle("large-text");
+    this.setAttribute("aria-pressed", on ? "true" : "false");
+    toast(on ? t("text_big_on") : t("text_big_off"));
+  });
+  $("cc-btn").addEventListener("click", function(){ setCc(!ccOn, true); });
+  $("player-cc").addEventListener("click", function(){
+    setCc(!ccOn, true);
+    if(ccOn && !ccAvailable($("modal-player"))) toast(t("cc_none"));
+  });
+  $("vol-up").addEventListener("click", function(){ changeVolume(0.1); });
+  $("vol-down").addEventListener("click", function(){ changeVolume(-0.1); });
+  $("player-vol-up").addEventListener("click", function(){ changeVolume(0.1); });
+  $("player-vol-down").addEventListener("click", function(){ changeVolume(-0.1); });
+  applyVolume();
+  applyLang("bg", true);
+
+  select(channels[state.selected]);
+})();
+</script>
+</body>
+</html>
